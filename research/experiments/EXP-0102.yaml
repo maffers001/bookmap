@@ -1,0 +1,104 @@
+name: EXP-0102
+hypothesis: H98
+title: Live PA-05 early-progress scale-up and wall-event management (frozen candidates)
+description: 'Follow-up to EXP-0101/H92 post-run audit. Frozen management rules
+  selected on EXP-0101 IS digs (53 aligned trades) for validation ONLY on fresh
+  samples: (a) November FORWARD trades after session conversion (lockbox in
+  data/features/live_mgmt/manifest.json, still unopened), and (b) live PA-05
+  trades taken under systematic 12.5/30 management from 2026-11-14 onward.
+  The EXP-0101 OOS (15-30 Oct) is burned: it was spent on P4 and reused
+  descriptively for the add-on rule; it must never be cited as validation.
+  Account PA-APEX-184786-05 only.'
+detector: live_mgmt
+account: PA-APEX-184786-05
+baseline:
+  tp_pts: 12.5
+  sl_pts: 30.0
+  time_cap_sec: 300
+  pts_per_tick: 0.25
+  commission_pts_rt: 0.25
+  slip_ticks_primary: 1.0
+split:
+  selection: 'EXP-0101 IS (entry <= 2026-10-13; 53 aligned) - digs only, see
+    docs/EXP-0101_LIVE_TRADE_MGMT_REVIEW.md section 9'
+  burned_descriptive: 'EXP-0101 OOS (2026-10-15..30; 20 unique aligned) - spent
+    on P4, reused descriptively; never validation'
+  validation: 'November FORWARD after conversion (locked) plus systematic
+    12.5/30 live trades from 2026-11-14; chronological; never shuffle'
+frozen:
+  primary:
+    id: A1
+    name: early_progress_scale_up
+    trigger: 'first touch of +4.0pt favourable within 10s of entry (tick path)'
+    action: 'add 1 contract at market at trigger'
+    added_lot:
+      tp: 'original 12.5pt target level (8.5pt from trigger)'
+      sl: '12.0pt below trigger price (8.0pt below original entry)'
+      time_cap: 'same 300s from original entry'
+    original_lot: 'unchanged 12.5/30'
+    is_selection_evidence:
+      triggered_n_is: 28
+      added_avg_pts_is: 3.61
+      added_win_rate_is: 0.79
+      added_worst_is: -12.5
+        note: 'stop distance 12 chosen from IS sweep {4: +3.09, 8: +3.29, 12: +3.61,
+        16: +2.75, 34.5: +4.93 but worst -34.5}; stop-at-entry variant failed on
+        burned OOS descriptively (avg -2.42, win 0.17, n=12) because price
+        revisits entry after the +4 spike. CORRECTION 2026-11-14: the 12pt
+        variant also loses on burned OOS (extra -27.0 over 12 triggered;
+        combined 0.5 vs baseline 27.5); only SL-at-original-stop was positive
+        there (+10.0, maxDD -84 vs -49). A1 prior is therefore WEAK; the rule
+        stays frozen as registered (no retuning on burned data) and lives or
+        dies on the fresh validation sample. Equity: results/EXP-0102/equity_addon.png'
+  secondary_arms:
+    - id: A2
+      name: scale_up_stop_at_original_sl
+      note: 'added lot SL at original 30pt stop level (34.5pt from trigger).
+        IS +4.93/trade triggered, worst -34.5; burned OOS +0.92 (n=12, one
+        -34.5). Report descriptively; promotion only via A1.'
+    - id: A3
+      name: scale_up_stop_at_entry
+      note: 'added lot SL at original entry (4pt from trigger). IS +3.09;
+        burned OOS -2.42. Expected to fail; kept as a registered control.'
+    - id: W1
+      name: wall_taken_extend
+      rule: 'path cluster (densest 5pt window 1-30pt ahead at entry) inside the
+        12.5 target is taken (cluster size <50% of entry size OR tape trades
+        beyond far edge) while trade open -> extend TP to 17.5, SL unchanged'
+      is_evidence: 'lift -1.18 pt/trade (SE 1.43); 13 of 16 affected reached
+        17.5 (+5), 3 reversed to -30.5. Prior: negative.'
+    - id: E1
+      name: exit_on_nq_support_collapse
+      rule: 'NQ support cluster (densest 5pt behind at entry) size <50% while
+        open -> exit at market'
+      is_evidence: 'lift -0.17 (SE 1.11); changed 12 (7 better / 5 worse). Prior: null.'
+    - id: E2
+      name: exit_on_nq_support_break
+      rule: 'tape trades beyond NQ support cluster far edge -> exit'
+      is_evidence: 'lift -1.71 (SE 1.57); changed 18 (9/9). Prior: negative.'
+    - id: E3
+      name: exit_on_es_support_collapse
+      rule: 'ES support cluster (same direction, ES book at entry) size <50%
+        while NQ trade open -> exit NQ at market'
+      is_evidence: 'lift -0.63 (SE 0.84); changed 7 (4/3). Prior: null/negative.'
+    - id: E4
+      name: exit_on_es_support_break
+      rule: 'ES tape trades beyond ES support cluster far edge while NQ trade
+        open -> exit NQ at market'
+      is_evidence: 'only 1 of 53 IS trades fired while open (+7.0). Prior: untestable
+        at this horizon; ES clusters sit a median 7pt from ES entry.'
+kill:
+  min_validation_trades: 40
+  min_triggered_a1: 15
+  primary_bar: 'A1 added-lot avg >= +1.0pt after costs on validation, worst
+    added-lot loss no worse than -13pt, and total (original + added) expectancy
+    not below baseline-only on the same trades'
+  secondary_bar: 'W1/E1-E4 reported descriptively only; any promotion needs its
+    own new experiment on a later fresh sample'
+  no_retune: 'trigger (+4/10s), added TP/SL levels and cluster definitions are
+    frozen; parameter changes require a new experiment id'
+implementation:
+  dig_script: research/live_mgmt/dig_wall_events.py
+  is_events: data/features/live_mgmt/wall_events_is.parquet
+  review: docs/EXP-0101_LIVE_TRADE_MGMT_REVIEW.md
+run: false

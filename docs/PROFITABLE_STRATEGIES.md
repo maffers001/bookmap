@@ -95,6 +95,7 @@ months arrive.
 | **MAT `rot_fresh_0.90`** | PASS OOS +212; Sep–Oct already mined for MAT | EXP-0068 / H59 | Needs **future** months before ship |
 | **MAT near-VWAP / ATR-exp / combo** | PASS research-only; combo OOS avg +2.76 | EXP-0075 / H66 | No stacking on current OOS; virgin months only |
 | **StackConsume-intact fade** | Soft May confirm (+160); only level-OF survivor | EXP-0043_STACK_FADE / H34 | Forward-paper / shadow; AMB/BREAK false fades uncured |
+| **NQ hundred-level breakout** (provisional, weak) | Apr–Oct n=46 WR 41% net **+142** pts (avg +3.09, 5/7 months+, Aug–Oct +4.95, drop-best-month +1.53) vs control −2.78; CI includes 0 (t=0.93); Nov n=7 +10.21 (gate failed, direction only) | EXP-0110 / H108, `results/NQ_INTRADAY_ROUND100_BREAKOUT/` (`verdict.md`) | Frozen: fresh large order (≥max(session p99, 40)), ≥15 pts from last print, within ±10 pts of a hundred, rested ≥5 min, stop entry **4 pts** beyond the order price, aggressor fill ≤120 s, SL15/TP30, entry ≤17:00 → EOS 21:00 UK. Offset 8 is flat — only offset 4. New sessions only, no tuning; needs ~60 more A trades |
 
 ---
 
@@ -107,6 +108,13 @@ construction + preregistration. Notable recent closes: DOP thread
 Tier A correlated gates (A1–A4), MBO lifecycle standalones (H80/H81 /
 EXP-0089/0090 Stage 0 underpowered; H79 C4 Stage 1 fail). Carry-forward
 only: EXP-0091 paired-lifecycle MAT feature on **virgin months**.
+NQ round-hundred large-order **reversal fade** (EXP-0109 / H107: A −3.38 vs
+control +3.91, A beat control in 0/32 cells), the ES∩LVN min-time-in-place
+sweep (EXP-0107) and the **ES momentum filter** on these books (EXP-0111 /
+H109: thresholds degenerate, placebo at chance) are closed. So is the ES
+whole-number (100s/50s/20s) large-order fade **and** breakout (EXP-0112 / H110:
+ROUND_ALL ≈ control, Aug–Oct negative in both books); that ES null also lowers
+confidence in the NQ breakout on the Tier 2 list.
 
 ---
 
@@ -115,10 +123,15 @@ only: EXP-0091 paired-lifecycle MAT feature on **virgin months**.
 For each Tier 1 (and optional Tier 2):
 
 1. Confirm sessions are **virgin** relative to that strategy’s last freeze.
-2. Run frozen detector / brackets only (no threshold search).
-3. Record: n, net, avg, maxDD, days+, side split, and whether sign matches prior.
-4. Append a row under **Retest log** below.
-5. If fail: park or demote; do not refit on the same batch.
+2. **DST / RTH gate:** confirm the run uses CME-anchored UK bounds
+   (`research.session_clock`), not a hard-coded 14:30. On US/UK mismatch weeks
+   cash open / DOP is **13:30 UK** and the primary window is **13:30–16:00**.
+   See `docs/RESEARCH_RULES.md` § US/UK DST mismatch. Flag any study still
+   snapping open mid or gating on literal `14:30`.
+3. Run frozen detector / brackets only (no threshold search).
+4. Record: n, net, avg, maxDD, days+, side split, and whether sign matches prior.
+5. Append a row under **Retest log** below.
+6. If fail: park or demote; do not refit on the same batch.
 
 Suggested commands / artefacts (update paths as runners evolve):
 
@@ -137,11 +150,17 @@ Suggested commands / artefacts (update paths as runners evolve):
 |---|---|---|---|---|
 | *(seed)* 2026-10-29 | See rows above | Tier 1–2 baselines | — | Doc created; baselines are historical, not a new virgin read |
 | 2026-10-29 | Mar+Jun clean **38d** (depth parquet now filled) | CFADE / MAT075 / LST Mom+PC | CFADE **+183** (Mar −385 / Jun +568); MAT075 **+23** (Mar −5 / Jun +28); Mom **+76** n=32; PC **−30** n=41 | Depth filled for sids that LST holdout had skipped (`160326`,`270326`,`160626`,`170626`,`180626`). Artefact: `results/RETEST_MAR_JUN_DEPTH/` |
+| 2026-11-15 | Virgin **17d** 21 Oct–13 Nov | Tier1/2 excl ES LVN (+ StackConsume skip) | CFADE **−57**; MAT base **+396**; MAT075 **−149**; rot_fresh **−206**; cont0061 **−716**; allocator_c **+139**; Mom **−46** n=12; Mom LONG **−62**; PC **+167** n=21 (WR 0.90, thin) | Pre–DST-fix gates (fixed UK 14:30). Superseded by row below. |
+| 2026-11-15 | Virgin **17d** 21 Oct–13 Nov (DST-safe RTH) | Tier1/2 excl ES LVN (+ StackConsume skip) | CFADE **+65**; MAT base **+289**; MAT075 **−124**; rot_fresh **−258**; cont0061 **−441**; allocator_c **+343**; Mom **−63** n=16; Mom LONG **−68**; PC **+179** n=24 (WR 0.875) | CME-anchored window (`session_clock`): UK 13:30–16:00 on US/UK DST mismatch (26–31 Oct). Artefact: `results/RETEST_VIRGIN_OCT21_NOV13/` |
+| 2026-11-30 | NQ 150d Apr–Oct (discovery Apr–Jul / judgement Aug–Oct) | NQ hundred-level breakout (new) | A **+142** n=46 WR 41% (avg +3.09); Aug–Oct +4.95; B −128 n=46; gates met but CI [−2.8, +9.9] | `results/NQ_INTRADAY_ROUND100_BREAKOUT/`; fill-stress rows all ≥ +2.4 in `..._STRESS/` |
+| 2026-11-30 | Nov 2–13 (10 sessions) | NQ hundred-level breakout | A n=7 +10.21 (4 TP/3 SL); B n=10 −2.00 — **census gate failed (8 vs 30), direction only** | `results/NQ_INTRADAY_ROUND100_BREAKOUT_NOV/` |
+| 2026-11-16 | LST calendar **148d** Mar–Nov (all clean w/ depth) | MOMENTUM_V1 / LONG / PC_V1 | Mom **+254** n=122; LONG **+162** n=61; PC **+80** n=142 (maxDD 188) | First full-calendar LST equity. Artefact: `results/LST_ALL_MONTHS_EQUITY/` + rollup `docs/STRATEGY_MONTHLY_EQUITY.md` |
 
 ---
 
 ## Related docs
 
+- `docs/STRATEGY_MONTHLY_EQUITY.md` — **month-by-month nets + equity curves** for all Tier books (Mar–Oct core + virgin Oct21–Nov13)
 - `docs/EDGE_RANKING.md` — older ranked dig queue (CFADE #1, MAT #2 as of 2026-10-21)
 - `docs/HYPOTHESES.md` / `docs/EXPERIMENT_LOG.md` — claim ↔ experiment ↔ verdict
 - `docs/TIER_A.md` — closed correlated gates on frozen MAT/CFADE (not entries)

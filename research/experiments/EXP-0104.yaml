@@ -1,0 +1,76 @@
+name: EXP-0104
+hypothesis: H102
+title: Standalone whole-hundred claim→trap episode study (big breach 10–20)
+description: >
+  Discovery-only follow-up to EXP-0103/H101. Scan NQ for arithmetic whole-hundred
+  approach episodes independent of any host: approach ≥20 pts into L, claim
+  breach in [10, 20] pts (looks like acceptance), then first reclaim to the
+  origin side. Entry stamps: reclaim / reclaim+5s / reclaim+10s. Primary trend =
+  1-min SMA50 ∧ SMA100 aligned. Twins: touch-reject, still-beyond-at-peak,
+  half-hundred placebo. Neighbour breach bands and confluence = descriptive.
+  Freeze ONE tradable definition for EXP-0105; no ship from this EXP.
+
+detector: whole_hundred_episodes
+window: "CME-anchored Chicago 08:30-11:00 (UK via session_clock)"
+exclude_sessions: ["200626", "220626", "300326", "smoke_synthetic"]
+# Designated virgin held out of discovery (same list as EXP-0103 Phase-0 fix)
+virgin_holdout:
+  - "211026"
+  - "231026"
+  - "261026"
+  - "271026"
+  - "281026"
+  - "291026"
+  - "301026"
+  - "021126"
+  - "031126"
+  - "041126"
+  - "051126"
+  - "061126"
+  - "091126"
+  - "101126"
+  - "111126"
+  - "121126"
+  - "131126"
+
+primary:
+  approach_min_pts: 20.0
+  claim_breach_min_pts: 10.0
+  claim_breach_max_pts: 20.0
+  band_pts: 5.0
+  entry_mode: reclaim          # candidates: reclaim, reclaim_plus_5s, reclaim_plus_10s
+  require_dual_sma: true
+  level_step_pts: 100.0
+
+entry_modes_compare: [reclaim, reclaim_plus_5s, reclaim_plus_10s]
+twins: [touch_reject, still_beyond, placebo_half]
+descriptive_strata:
+  breach_neighbours: [[2, 5], [5, 10], [20, 30]]
+  dist_buckets: [[0, 2], [2, 5]]
+  first_vs_repeat: true
+  irt_confluence_band_pts: 5.0
+
+horizons_ms: [10000, 60000, 300000]
+point_targets_nq: [5, 10, 20]
+
+freeze_criteria:
+  # Pre-registered: pick the entry_mode whose primary keep beats still-beyond
+  # and placebo on BOTH @60s and @300s mean path; ties → reclaim (simplest).
+  # If underpowered / no winner → still write a-priori FREEZE_SPEC for EXP-0105.
+  require_beat_still_60: true
+  require_beat_still_300: true
+  require_beat_placebo_60: true
+  require_beat_placebo_300: true
+  min_primary_n: 50
+  age_min_sec: 5.0
+  age_max_sec: 30.0
+  cross_window_sec: 300.0
+
+kill:
+  min_primary_episodes: 50
+  stage1_lift_60s_pts: 1.0
+  stage1_lift_300s_pts: 2.0
+
+placebo_seed: 104
+run: false
+note: "Discovery only on seen sessions excl. virgin holdout. No ship."

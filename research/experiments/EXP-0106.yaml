@@ -1,0 +1,74 @@
+name: EXP-0106
+hypothesis: H104
+title: Whole-hundred big-breach context-filter bake-off (replace dual-SMA)
+description: >
+  Discovery-only follow-up to EXP-0104/H102. Dual-SMA zeroed the primary
+  (24 breach-10–20 reclaim → 0 keep). Bake off alternative bullish/bearish
+  context filters on the existing EXP-0104 reclaim episode table:
+  primary candidate = ES+NQ both above/below as-of dVPOC+DOP (H91 primitive);
+  competitors = VWAP-side, CD-MA, net30, SMA50-only, dual-SMA baseline.
+  Freeze ONE context filter for EXP-0105 FREEZE_SPEC swap; no ship; no virgin peek.
+
+detector: whole_hundred_context_filters
+window: "CME-anchored Chicago 08:30-11:00 (UK via session_clock)"
+exclude_sessions: ["200626", "220626", "300326", "smoke_synthetic"]
+source_events: results/EXP-0104/events_reclaim.parquet
+virgin_holdout:
+  - "211026"
+  - "231026"
+  - "261026"
+  - "271026"
+  - "281026"
+  - "291026"
+  - "301026"
+  - "021126"
+  - "031126"
+  - "041126"
+  - "051126"
+  - "061126"
+  - "091126"
+  - "101126"
+  - "111126"
+  - "121126"
+  - "131126"
+
+universe:
+  entry_mode: reclaim
+  breach_band_primary: breach_10_20
+  breach_band_neighbours: [breach_5_10, breach_20_30, breach_2_5]
+  band_pts: 5.0
+
+# Pre-registered bake-off. Primary = user's DOP/VPOC idea.
+candidates:
+  primary: vpoc_dop
+  all:
+    - vpoc_dop          # H91: fade-aligned both markets vs dVPOC+DOP
+    - vwap_side         # tape competitor
+    - cd_ma             # tape competitor
+    - net30             # tape competitor
+    - sma50             # single SMA (no dual)
+    - dual_sma          # EXP-0104 baseline (expect ~0)
+
+horizons_ms: [10000, 60000, 300000]
+point_targets_nq: [5, 10, 20]
+
+freeze_criteria:
+  # Pick among candidates: n≥min, beat no-context @60 and @300, and
+  # (for vpoc_dop) beat anti; ties → primary vpoc_dop then simplest name.
+  min_primary_n: 10
+  require_beat_nocontext_60: true
+  require_beat_nocontext_300: true
+  require_beat_anti_if_vpoc: true
+  require_beat_null_60: true
+  stage1_lift_60s_pts: 1.0
+  stage1_lift_300s_pts: 2.0
+
+kill:
+  min_primary_episodes: 10
+  note: "Discovery power for freeze only; ship still waits virgin EXP-0105"
+
+placebo_seed: 106
+run: false
+note: >
+  Discovery only on EXP-0104 reclaim events (virgin holdout already excluded).
+  No retune of breach band. No Stage 1/2 on hosts here — freeze feeds EXP-0105.

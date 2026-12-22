@@ -11,7 +11,7 @@ de-facto out-of-sample cohort for anything tuned on ``OLD``.
 from __future__ import annotations
 
 import json
-from datetime import datetime, time, timezone
+from datetime import time
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -33,6 +33,7 @@ from research.run_experiment import (
     _random_null_events,
     _summarize_labeled,
 )
+from research.session_clock import uk_bounds_ns
 
 UK = ZoneInfo("Europe/London")
 COMMISSION = 0.25
@@ -53,12 +54,16 @@ def cohort(sid: str) -> str:
 
 # ---------------------------------------------------------------- loading
 
-def uk_bounds(mid_ns: int, start: time = time(14, 30), end: time = time(17, 0)) -> tuple[int, int]:
-    d = datetime.fromtimestamp(mid_ns / 1e9, tz=timezone.utc).astimezone(UK).date()
-    return (
-        int(datetime.combine(d, start, tzinfo=UK).timestamp() * 1e9),
-        int(datetime.combine(d, end, tzinfo=UK).timestamp() * 1e9),
-    )
+def uk_bounds(
+    mid_ns: int,
+    start: time | None = None,
+    end: time | None = None,
+) -> tuple[int, int]:
+    """CME-anchored UK window (DST-safe). See ``research.session_clock``.
+
+    Pass both ``start`` and ``end`` only to force legacy fixed UK clock times.
+    """
+    return uk_bounds_ns(mid_ns, start=start, end=end)
 
 
 def filter_window(t: pa.Table, bounds: tuple[int, int]) -> pa.Table:
@@ -70,8 +75,12 @@ def filter_window(t: pa.Table, bounds: tuple[int, int]) -> pa.Table:
 
 
 class Pair:
-    """NQ/ES trades for one session in the UK 14:30-17:00 window, plus lazily
-    built 100 ms tape bars and the window start (VWAP anchor)."""
+    """NQ/ES trades for one session in the CME-anchored UK window, plus lazily
+    built 100 ms tape bars and the window start (VWAP anchor).
+
+    Window = Chicago 08:30–11:00 → usually UK 14:30–17:00; 13:30–16:00 when
+    US/UK DST disagree.
+    """
 
     def __init__(self, sid: str, nq: pa.Table, es: pa.Table, bounds: tuple[int, int]):
         self.sid = sid
@@ -155,10 +164,14 @@ def load_pair(
     parquet_dir: Path,
     sid: str,
     *,
-    start: time = time(14, 30),
-    end: time = time(17, 0),
+    start: time | None = None,
+    end: time | None = None,
 ) -> Pair | None:
-    """Load NQ/ES for ``sid`` clipped to UK ``start``–``end`` (default 14:30–17:00)."""
+    """Load NQ/ES for ``sid`` clipped to the CME-anchored UK research window.
+
+    Defaults follow Chicago 08:30–11:00 (DST-safe). Pass both ``start`` and
+    ``end`` to force fixed UK clock times.
+    """
     nq0 = _prefer_single_feed(_load_trades(parquet_dir, sid, "NQ"), parquet_dir, sid, "NQ")
     if nq0.num_rows == 0:
         return None

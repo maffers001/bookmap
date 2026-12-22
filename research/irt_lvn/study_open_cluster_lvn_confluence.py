@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import argparse
 import csv
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 from typing import Any
@@ -24,6 +24,7 @@ from research.irt_lvn.load_irt import KIND_LVN, default_irt_paths, load_irt_csv,
 from research.irt_lvn.run_exp_0042 import validate_timezone
 from research.irt_lvn.run_hold_break_of import basis_offset, bounds, filt
 from research.run_experiment import _load_trades
+from research.session_clock import cme_open_uk_hhmm, shift_uk_hhmm_for_cme_open
 
 UK = ZoneInfo("Europe/London")
 
@@ -226,7 +227,9 @@ def run(*, clusters_path: Path, out_dir: Path, until: str, near_pts: list[float]
         key = (c["session_id"], c["market"])
         bars = sess_bars.get(key)
         y, m, d = session_id_to_ymd(c["session_id"])
-        snap_ns = _hhmm_ns(y, m, d, c.get("snap_time_uk") or "14:30")
+        snap_ns = _hhmm_ns(
+            y, m, d, c.get("snap_time_uk") or cme_open_uk_hhmm(date(y, m, d)),
+        )
         centre = float(c["centre_price"])
         if bars is None or len(bars.ts_ns) == 0:
             lv = {"near_lvn": False, "lvn_id": "", "lvn_px": None, "lvn_dist": None, "n_lvn": 0, "all_lvn": ""}
@@ -264,8 +267,11 @@ def run(*, clusters_path: Path, out_dir: Path, until: str, near_pts: list[float]
         if key in tapes:
             continue
         y, m, d = session_id_to_ymd(r["session_id"])
-        snap_ns = _hhmm_ns(y, m, d, r.get("snap_time_uk") or "14:30")
-        end_ns = _hhmm_ns(y, m, d, until)
+        d0 = date(y, m, d)
+        snap_ns = _hhmm_ns(
+            y, m, d, r.get("snap_time_uk") or cme_open_uk_hhmm(d0),
+        )
+        end_ns = _hhmm_ns(y, m, d, shift_uk_hhmm_for_cme_open(d0, until))
         ts, px = _tape(pq_dir, r["session_id"], r["market"], snap_ns, end_ns)
         tapes[key] = (ts, px, snap_ns)
 
@@ -277,8 +283,9 @@ def run(*, clusters_path: Path, out_dir: Path, until: str, near_pts: list[float]
     lines = [
         "# Open cluster × LVN confluence — October 2026",
         "",
-        "Open standout resting clusters matched to as-of **LVN2/LVN3** at 14:30 UK "
-        "(IRT `@NQ#` / `ESZ6`, basis-shifted when median align err ≥ 25 pts).",
+        "Open standout resting clusters matched to as-of **LVN2/LVN3** at CME open "
+        "(UK via `session_clock`: 14:30 aligned / **13:30** DST mismatch; "
+        "IRT `@NQ#` / `ESZ6`, basis-shifted when median align err ≥ 25 pts).",
         f"First-touch **fade** (buy BID / sell ASK). Costs: exit slip {exit_slip} + commission.",
         "",
         f"## Distance to nearest LVN (n={len(dists)})",

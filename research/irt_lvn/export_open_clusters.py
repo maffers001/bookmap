@@ -1,7 +1,8 @@
 """Export largest age-weighted resting order clusters at RTH open (ES + NQ).
 
-For manual chart review: snapshot each market's book at 14:30 UK, cluster
-near-mid resting size, score by size × age (older + larger = higher), write CSV.
+Snapshot each market's book at **CME equity open** (Chicago 08:30 → UK via
+``research.session_clock``: usually 14:30, **13:30** on US/UK DST mismatch
+days), cluster near-mid resting size, score by size × age, write CSV.
 
     .venv\\Scripts\\python.exe -m research.irt_lvn.export_open_clusters
     .venv\\Scripts\\python.exe -m research.irt_lvn.export_open_clusters --month 2026-10 --out results/open_clusters_oct2026.csv
@@ -10,7 +11,7 @@ from __future__ import annotations
 
 import argparse
 import csv
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 from typing import Any
@@ -30,6 +31,7 @@ from research.irt_lvn.open_book import (
 )
 from research.irt_lvn.run_hold_break_of import load_depth_window_with_book, load_mbo_window
 from research.run_experiment import _load_trades
+from research.session_clock import cme_open_uk_hhmm
 
 UK = ZoneInfo("Europe/London")
 
@@ -57,6 +59,14 @@ MARKET_CFG: dict[str, dict[str, Any]] = {
 def _hhmm_ns(y: int, m: int, d: int, hhmm: str) -> int:
     hh, mm = (int(x) for x in hhmm.split(":")[:2])
     return int(datetime(y, m, d, hh, mm, tzinfo=UK).timestamp() * 1e9)
+
+
+def _resolve_snap_hhmm(y: int, m: int, d: int, snap_hhmm: str) -> str:
+    """``cme`` / ``auto`` / empty → CME open UK; else literal HH:MM override."""
+    key = (snap_hhmm or "cme").strip().lower()
+    if key in ("cme", "auto", "rth", "dop"):
+        return cme_open_uk_hhmm(date(y, m, d))
+    return snap_hhmm
 
 
 def _age_stats(
@@ -105,6 +115,8 @@ def _ob_cfg(
     max_width_pts: float | None = None,
     large_size_min: int | None = None,
     top_n_per_side: int | None = None,
+    book_radius_pts: float | None = None,
+    near_mid_exclude_pts: float | None = None,
 ) -> OpenBookConfig:
     p = MARKET_CFG[mkt]
     if cluster_pts is not None:
@@ -121,10 +133,16 @@ def _ob_cfg(
         else None
     )
     return OpenBookConfig(
-        book_radius_pts=float(p["book_radius_pts"]),
+        book_radius_pts=float(
+            p["book_radius_pts"] if book_radius_pts is None else book_radius_pts
+        ),
         cluster_ticks=cluster_ticks,
         max_width_ticks=max_width_ticks,
-        near_mid_exclude_pts=float(p["near_mid_exclude_pts"]),
+        near_mid_exclude_pts=float(
+            p["near_mid_exclude_pts"]
+            if near_mid_exclude_pts is None
+            else near_mid_exclude_pts
+        ),
         large_size_min=int(
             p["large_size_min"] if large_size_min is None else large_size_min
         ),
@@ -161,12 +179,14 @@ def session_clusters(
     sid: str,
     role: str,
     *,
-    snap_hhmm: str = "14:30",
+    snap_hhmm: str = "cme",
     cluster_pts: float | None = None,
     max_width_pts: float | None = None,
     bright_size_pct: float | None = None,
     large_size_min: int | None = None,
     top_n_per_side: int | None = None,
+    book_radius_pts: float | None = None,
+    near_mid_exclude_pts: float | None = None,
 ) -> list[dict[str, Any]]:
     """Snapshot resting book at snap via a full depth fold (no SOF window bug).
 
@@ -177,6 +197,7 @@ def session_clusters(
     with ``ts < snap``, then bids above / asks below the trade mid are dropped.
     """
     y, m, d = session_id_to_ymd(sid)
+    snap_hhmm = _resolve_snap_hhmm(y, m, d, snap_hhmm)
     snap_ns = _hhmm_ns(y, m, d, snap_hhmm)
     ob = _ob_cfg(
         role,
@@ -184,6 +205,8 @@ def session_clusters(
         max_width_pts=max_width_pts,
         large_size_min=large_size_min,
         top_n_per_side=top_n_per_side,
+        book_radius_pts=book_radius_pts,
+        near_mid_exclude_pts=near_mid_exclude_pts,
     )
     age_lo = snap_ns - int(ob.age_cap_s * 1e9)
     date_iso = f"{y:04d}-{m:02d}-{d:02d}"
@@ -406,7 +429,8 @@ def run(
     note.write_text(
         "\n".join([
             f"Open-book resting clusters — {month}",
-            f"Snap: {snap_hhmm} UK (RTH open).",
+            f"Snap: CME equity open via session_clock "
+            f"(override={snap_hhmm!r}; usually 14:30 UK, 13:30 on DST mismatch).",
             f"Markets: {', '.join(roles)}.",
             "mid_price = last trade at/before snap (not a crossed BBO mid).",
             "Book = full depth fold to snap; bids above mid / asks below mid dropped.",
@@ -429,7 +453,11 @@ def run(
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--month", default="2026-10")
-    ap.add_argument("--snap", default="14:30", help="UK snap time HH:MM")
+    ap.add_argument(
+        "--snap",
+        default="cme",
+        help="Snap time: 'cme' (default, DST-safe CME open) or UK HH:MM override",
+    )
     ap.add_argument(
         "--out",
         default=str(ROOT / "results" / "open_clusters_oct2026.csv"),

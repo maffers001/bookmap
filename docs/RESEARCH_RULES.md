@@ -4,7 +4,7 @@
 
 1. **Event research before strategy P&L.** First ask whether a condition predicts short-horizon NQ behavior (returns, MFE/MAE, P(reach +10/+20 pts)). Only then design entries/exits.
 2. **No peeking.** Train/holdout splits are by calendar date only — never random shuffle of events across time.
-3. **Primary window.** Default analysis uses UK 14:30–17:00 (Chicago RTH including the open). Other hours may be reported separately.
+3. **Primary window.** Default analysis is **CME-anchored** Chicago **08:30–11:00** (150 min), expressed in UK local time via `research.session_clock`. When US/UK DST align that is UK **14:30–17:00**; during mismatch weeks it is UK **13:30–16:00** (DOP / cash open at **13:30** UK). Never hard-code `14:30` for RTH gates, VWAP anchors, or DOP snaps — see **US/UK DST mismatch** below.
 4. **Falsify honestly.** Null or unstable results are logged as failures; do not retune endlessly on the same holdout.
 5. **Same definitions.** Feature formulas in Python must match the Java Bookmap indicator core where both exist.
 6. **Costs later.** Ignore commissions/slippage until raw predictive content is established; then apply conservative costs.
@@ -16,6 +16,28 @@
 - Stable across multiple sessions/contracts
 - Material lift vs unconditional / time-matched baseline
 - ES confirmation either improves NQ outcomes or is explicitly falsified
+
+## US/UK DST mismatch (RTH / DOP) — 2026-11-15
+
+US and UK change clocks on **different Sundays**. For ~1 week each spring and
+fall, Chicago 08:30 is **not** 14:30 UK:
+
+| Period (typical) | UK wall for CME equity open | Research window (UK) |
+|---|---|---|
+| DST aligned | 14:30 | 14:30–17:00 |
+| Mismatch (US already switched / UK not, or vice versa) | **13:30** | **13:30–16:00** |
+
+Examples that bit virgin retests: **26–31 Oct 2026** (UK already on GMT, US
+still on CDT); spring weeks after the US second-Sunday switch until the UK
+last-Sunday switch (e.g. mid-March 2026).
+
+**Rule:** use `research.session_clock.uk_bounds_ns` / `uk_window_hhmm` (and
+loaders that call it). Fixed `time(14, 30)` silently drops the first hour of
+RTH on mismatch days and mis-snaps DOP. Older docs/experiments that say
+“UK 14:30–17:00” mean the *aligned* mapping of Chicago 08:30–11:00, not a
+literal clock forever.
+
+Helper: `is_dst_mismatch(d)` flags calendar days where open ≠ 14:30 UK.
 
 ## Momentum bar-end timestamps (2026-10-18)
 

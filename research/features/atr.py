@@ -1,18 +1,20 @@
 """Prior-session ATR and causal session range-so-far (H59 / EXP-0068).
 
-prior ATR = mean UK 14:30–17:00 range of the last N clean sessions.
+prior ATR = mean CME-anchored UK research-window range of the last N clean
+sessions (Chicago 08:30–11:00 → usually UK 14:30–17:00; 13:30–16:00 on
+US/UK DST mismatch weeks).
 Session range-so-far and |last_px − session_open| at an as-of stamp.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, time, timezone
-from zoneinfo import ZoneInfo
+from datetime import time
 
 import numpy as np
 import pyarrow as pa
 
-UK = ZoneInfo("Europe/London")
+from research.session_clock import uk_bounds_ns
+
 PTS_PER_TICK = 0.25
 
 
@@ -20,16 +22,14 @@ PTS_PER_TICK = 0.25
 class AtrConfig:
     lookback_sessions: int = 10
     pts_per_tick: float = PTS_PER_TICK
-    open_uk: time = time(14, 30)
-    close_uk: time = time(17, 0)
+    # Legacy overrides — when both set, force fixed UK clock (ignore CME anchor).
+    open_uk: time | None = None
+    close_uk: time | None = None
 
 
 def session_uk_bounds(mid_ts_ns: int, cfg: AtrConfig | None = None) -> tuple[int, int]:
     cfg = cfg or AtrConfig()
-    d = datetime.fromtimestamp(mid_ts_ns / 1e9, tz=timezone.utc).astimezone(UK).date()
-    s = int(datetime.combine(d, cfg.open_uk, tzinfo=UK).timestamp() * 1e9)
-    e = int(datetime.combine(d, cfg.close_uk, tzinfo=UK).timestamp() * 1e9)
-    return s, e
+    return uk_bounds_ns(mid_ts_ns, start=cfg.open_uk, end=cfg.close_uk)
 
 
 def session_range_pts(trades: pa.Table, *, pts_per_tick: float = PTS_PER_TICK) -> float:

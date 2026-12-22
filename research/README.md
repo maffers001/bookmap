@@ -25,7 +25,12 @@ Or convert everything pending:
 python -m research.extract.to_parquet
 ```
 
-MAT frozen base (vol k=1, UK 14:30–17:00, trend+VWAP, 1-tick slip, 0.25 pt/RT commission):
+Primary RTH window is CME-anchored (Chicago 08:30–11:00 → UK via
+`research.session_clock`): usually **14:30–17:00**, but **13:30–16:00** when
+US/UK DST disagree — never hard-code 14:30 for gates/DOP. Details:
+[docs/RESEARCH_RULES.md](../docs/RESEARCH_RULES.md) § US/UK DST mismatch.
+
+MAT frozen base (vol k=1, CME-anchored UK window, trend+VWAP, 1-tick slip, 0.25 pt/RT commission):
 
 ```powershell
 python -m research.run_all_sessions

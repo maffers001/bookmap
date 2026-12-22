@@ -17,8 +17,9 @@ Exits: ``tp`` when target hits; else ``endofsession`` at ``--eos``.
 Use ``--sl 0`` for TP-or-EOS only (no stop); ``--sl N`` keeps a hard stop.
 
 ``--min-open-dist`` (default 0): require |anchor level − open mid| ≥ N pts,
-where open mid is the last print at/before 14:30 UK. Skips levels parked
-on the open (instant first-touch fills).
+where open mid is the last print at/before CME equity open (UK via
+``session_clock``: 14:30 aligned, **13:30** on US/UK DST mismatch). Skips
+levels parked on the open (instant first-touch fills).
 
 ``--market`` ES|NQ (default ES). ``--min-size`` filters resting cluster size
 (contracts); NQ books are much thinner than ES — absolute 100+ is rare.
@@ -34,7 +35,7 @@ from __future__ import annotations
 
 import argparse
 import csv
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 from typing import Any
@@ -47,6 +48,7 @@ from research.irt_lvn.events import PTS_PER_TICK
 from research.irt_lvn.load_irt import session_id_to_ymd
 from research.irt_lvn.study_es_lvn_vol_brackets import _load_month_levels, _pack
 from research.run_experiment import _load_trades
+from research.session_clock import cme_open_uk_hhmm, shift_uk_hhmm_for_cme_open
 
 UK = ZoneInfo("Europe/London")
 
@@ -60,6 +62,7 @@ MONTHS = {
     "AUG": ROOT / "results" / "OPEN_CLUSTER_LVN_CONFLUENCE_AUG" / "clusters_with_lvn.csv",
     "SEP": ROOT / "results" / "OPEN_CLUSTER_LVN_CONFLUENCE_SEP" / "clusters_with_lvn.csv",
     "OCT": ROOT / "results" / "OPEN_CLUSTER_LVN_CONFLUENCE_OCT" / "clusters_with_lvn.csv",
+    "NOV": ROOT / "results" / "OPEN_CLUSTER_LVN_CONFLUENCE_NOV" / "clusters_with_lvn.csv",
 }
 
 
@@ -189,7 +192,7 @@ def _fade(
         "mae": mae,
         "sl": sl,
         "tp": tp,
-        # seconds after 14:30 UK open snap (not absolute clock)
+        # seconds after CME open snap (not absolute clock)
         "t_entry_s": (entry_ns - snap_ns) / 1e9,
         "duration_s": (exit_ns - entry_ns) / 1e9,
         "entry_ts": _fmt_uk(entry_ns),
@@ -237,13 +240,26 @@ TRADE_FIELDS = [
 
 
 def _open_mid(ts: np.ndarray, px: np.ndarray, snap_ns: int) -> float | None:
-    """Last print at/before 14:30 UK (points)."""
+    """Last print at/before CME open snap (points)."""
     if len(ts) == 0:
         return None
     j = int(np.searchsorted(ts, snap_ns, side="right")) - 1
     if j < 0:
         return None
     return float(px[j])
+
+
+def _session_gate_hhmm(
+    y: int, m: int, d: int, entry_until: str, eos: str,
+) -> tuple[str, str, str]:
+    """CME-open snap + entry/eos shifted for US/UK DST mismatch."""
+    d0 = date(y, m, d)
+    snap = cme_open_uk_hhmm(d0)
+    return (
+        snap,
+        shift_uk_hhmm_for_cme_open(d0, entry_until),
+        shift_uk_hhmm_for_cme_open(d0, eos),
+    )
 
 
 def _dedupe_same_entry(trades: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -338,9 +354,12 @@ def run(
         "",
         f"Structure: {market} · LVN≤{near_pts:g} · outside+{offset:g} · first-touch fade"
         + (f" · size≥{min_size:g}." if min_size > 0 else "."),
-        f"Fills until **{entry_until} UK**; hold to **{eos} UK** — "
+        f"Fills until **{entry_until} UK**; hold to **{eos} UK** "
+        f"(−1h on US/UK DST mismatch) — "
         f"`exit=endofsession` only if TP not hit"
         + ("; SL active." if any(sl > 0 for _, _, sl in brackets) else " (no SL)."),
+        "Open / LVN as-of: **CME equity open** via `session_clock` "
+        "(14:30 UK aligned, **13:30** mismatch).",
         f"Min |level − open mid|: **{min_open_dist:g}** pts "
         f"(0 = no filter).",
         f"Level mode: **`{level_mode}`** — {mode_desc}.",
@@ -374,9 +393,12 @@ def run(
         tapes: dict[str, tuple] = {}
         for sid in sess_ids:
             y, m, d = session_id_to_ymd(sid)
-            snap_ns = _hhmm_ns(y, m, d, "14:30")
-            entry_until_ns = _hhmm_ns(y, m, d, entry_until)
-            eos_ns = _hhmm_ns(y, m, d, eos)
+            snap_hhmm, entry_hhmm, eos_hhmm = _session_gate_hhmm(
+                y, m, d, entry_until, eos,
+            )
+            snap_ns = _hhmm_ns(y, m, d, snap_hhmm)
+            entry_until_ns = _hhmm_ns(y, m, d, entry_hhmm)
+            eos_ns = _hhmm_ns(y, m, d, eos_hhmm)
             tr = _prefer_single_feed(
                 _load_trades(pq_dir, sid, market), pq_dir, sid, market,
             )
@@ -638,7 +660,7 @@ def main() -> None:
         type=float,
         default=0.0,
         help=(
-            "Require |anchor level − 14:30 open mid| ≥ this many pts "
+            "Require |anchor level − CME-open mid| ≥ this many pts "
             "(default 0 = off; e.g. 5 skips levels parked on the open)"
         ),
     )

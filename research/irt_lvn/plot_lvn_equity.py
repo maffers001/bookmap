@@ -15,7 +15,7 @@ from research.correlated.study_combined_book import _plot_equity
 
 DEFAULT_SRC = ROOT / "results" / "ES_LVN_OUTER_824_20261025" / "trades_ALL.csv"
 DEFAULT_OUT = ROOT / "results" / "ES_LVN_OUTER_824_EQUITY"
-MONTH_ORDER = ["APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT"]
+MONTH_ORDER = ["APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV"]
 
 
 def main() -> None:

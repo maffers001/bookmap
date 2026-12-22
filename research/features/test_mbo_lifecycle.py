@@ -97,11 +97,8 @@ def test_classify_pulled() -> None:
 
 def test_send_fill_reload_defended() -> None:
     """Large ASK send → buy fill half → reload → defended."""
-    # Place at a time inside UK RTH: use epoch that maps to ~15:00 UK.
-    # ((ts//1e9)+3600) % 86400 in [14:30*3600, 17:00*3600]
-    # Choose ts so that utc+1 hour is 15:00 → utc 14:00 → sec_of_day = 14*3600
-    # Use fixed: day 0 UTC 14:00 = 14*3600 seconds
-    base = 14 * 3600 * NS  # 14:00 UTC = 15:00 UK
+    # 15:00 UTC/GMT on 1970-01-01 — inside CME-anchored UK window that day.
+    base = 15 * 3600 * NS
     cfg = LifecycleConfig(rth_uk_only=True, min_executed=10, post_sec=(0.5, 1.0))
     mbo = _mbo_rows([
         {"ts": base + 0, "op": "send", "oid": "A1", "bid": False, "px": 1000, "sz": 100},
@@ -122,7 +119,7 @@ def test_send_fill_reload_defended() -> None:
 
 
 def test_cancel_on_approach_pulled() -> None:
-    base = 14 * 3600 * NS
+    base = 15 * 3600 * NS  # 15:00 UTC/GMT on 1970-01-01 — inside CME-anchored UK window
     cfg = LifecycleConfig(rth_uk_only=True, pulled_cancel_frac=0.70)
     mbo = _mbo_rows([
         {"ts": base + 0, "op": "send", "oid": "B1", "bid": True, "px": 990, "sz": 100},
@@ -140,7 +137,7 @@ def test_cancel_on_approach_pulled() -> None:
 
 
 def test_seeded_excluded() -> None:
-    base = 14 * 3600 * NS
+    base = 15 * 3600 * NS  # 15:00 UTC/GMT on 1970-01-01 — inside CME-anchored UK window
     cfg = LifecycleConfig(rth_uk_only=True, min_executed=1, post_sec=(0.2,))
     # order sent at data_start → seeded
     mbo = _mbo_rows([
@@ -156,7 +153,7 @@ def test_seeded_excluded() -> None:
 
 
 def test_replace_chain() -> None:
-    base = 14 * 3600 * NS
+    base = 15 * 3600 * NS  # 15:00 UTC/GMT on 1970-01-01 — inside CME-anchored UK window
     cfg = LifecycleConfig(rth_uk_only=True, min_executed=5, post_sec=(0.3,))
     mbo = _mbo_rows([
         {"ts": base + 0, "op": "send", "oid": "R1", "bid": False, "px": 1000, "sz": 40},
@@ -187,7 +184,7 @@ def test_annotate_primary() -> None:
 
 
 def test_paired_and_iceberg() -> None:
-    base = 14 * 3600 * NS
+    base = 15 * 3600 * NS  # 15:00 UTC/GMT on 1970-01-01 — inside CME-anchored UK window
     nq = pa.table({
         "event_ts_ns": np.array([base], dtype=np.int64),
         "level_side": ["ASK"],

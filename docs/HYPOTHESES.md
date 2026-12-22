@@ -1218,6 +1218,285 @@ esearch/experiments/EXP-0100.yaml).
 
 ---
 
+## H92 — Live PA-05 dynamic trade management from causal orderflow
+
+Causal resting-liquidity and aggressor-flow state around a live discretionary
+NQ trade's entry (and at causal in-trade checkpoints) predicts its MAE/MFE race
+against a fixed **12.5pt TP / 30pt SL** baseline and can improve management via
+pre-registered policies P1–P6 (TP-to-wall, structural stop, momentum runner,
+early-failure/time stop, clean-move scale-up overlay, giveback trail).
+
+Sample: PA-APEX-184786-05 fills only. Chronological split (never shuffled):
+IS = trades #1–64 (31 Jul – 13 Oct 2026); OOS = #65–102 (15 – 30 Oct);
+November trades locked as forward holdout until a policy is frozen.
+
+**Test:** EXP-0101 (`research/experiments/EXP-0101.yaml`).
+**Result (EXP-0101):** Stage 0 **PARK** (aligned 77/107 Oct corpus; OOS aligned
+24&lt;30 — missing late-Oct/Nov parquet). Provisional freeze **P4** (early-failure
+scratch @15s): IS lift +0.71pt vs baseline; OOS once **fail** (lift −2.34, sign
+flip). Shadow-mode spec **not** written. **Post-run audit** finds the null is
+not a fair test of wall-based management (baseline ≠ historical live exits;
+P2/P1/P5/P6 implementation defects; duplicated Oct trades; DST patch suspect).
+See `docs/EXP-0101_LIVE_TRADE_MGMT_REVIEW.md` and `results/EXP-0101/`.
+
+---
+
+## H93 — Volatility-scaled stop (queued; not run in EXP-0101)
+
+Normalise per-trade MAE by 1-min realised vol. If MAE/vol is materially more
+stable than raw MAE, test a vol-scaled stop with floor/cap instead of fixed
+points. **Promotion trigger:** Phase 5 of EXP-0101 shows stop-policy residuals
+still strongly vol-dependent. No OOS/November peek during EXP-0101.
+
+---
+
+## H94 — LVN corridor targets (queued; not run in EXP-0101)
+
+Place TP just before the next HVN/wall vs inside an LVN fast-travel zone
+(LVN/HVN distance features extracted in EXP-0101 Phase 3 for reuse).
+**Promotion trigger:** P1 shows wall-distance effects but wide residual
+dispersion by volume-profile context. No OOS/November peek during EXP-0101.
+
+---
+
+## H95 — Entry-quality sizing interaction (queued; not run in EXP-0101)
+
+Overhead wall < 12.5pt at entry (or absent support) predicts poor races →
+reduce size or widen/narrow plan rather than change exits. Sizing-only
+interpretation: the sample contains only trades actually taken, so it cannot
+support a "skip this trade" claim about un-taken setups.
+**Promotion trigger:** pre-entry features predict race outcome in IS but no
+exit policy converts that into OOS gains. No OOS/November peek during EXP-0101.
+
+---
+
+## H96 — Time-of-day segmentation of management effect (queued; not run in EXP-0101)
+
+Several PA-05 trades sit outside UK 14:30–17:00. Test whether a frozen
+management policy's effect is homogeneous by session segment instead of
+pooling. **Promotion trigger:** OOS effect concentrated in one segment —
+then re-register rather than silently restricting the policy.
+No OOS/November peek during EXP-0101.
+
+---
+
+## H97 — Reverse-on-stop / post-exit continuation (queued; descriptive only)
+
+What price does after the 30pt stop / after the discretionary exit, building
+on trade-processor `reverse_on_stop_*` outputs. Purely descriptive in this
+programme; any tradable version needs its own registration and fresh holdout.
+No OOS/November peek during EXP-0101.
+
+---
+
+## H98 — Early-progress scale-up on live PA-05 entries
+
+If a live NQ trade (PA-APEX-184786-05) touches +4pt within 10s of entry, that
+early progress identifies a high-win-rate state; adding 1 contract at the
+trigger (added lot: TP at the original 12.5 level, SL 12pt below trigger,
+original lot unchanged at 12.5/30) adds expectancy without the reversal risk
+of TP extension.
+
+IS selection (EXP-0101 IS, n=28 triggered): added lot +3.61pt, win 0.79,
+worst −12.5. TP extension on the same state loses (see H99 note / review §9.1).
+
+**Test:** EXP-0102 (frozen 2026-11-14). Validation only on November-after-
+conversion and systematic 12.5/30 trades from 2026-11-14. Oct OOS is burned.
+
+---
+
+## H99 — Path wall taken → extend target (live PA-05)
+
+If the densest 5pt cluster ahead of entry (inside the 12.5 target) is taken
+(size <50% or tape beyond far edge) while the trade is open, extend TP to 17.5.
+
+**IS result (EXP-0102 dig): negative** — lift −1.18pt (SE 1.43); 13/16 reached
+17.5 but 3 reversed to −30.5. Frozen as EXP-0102 secondary W1 with negative
+prior; no promotion without a fresh-sample pass under a new experiment.
+
+---
+
+## H100 — Exit-as-trigger: support cluster collapse/break, incl. ES → NQ
+
+Exiting a live NQ trade when its support cluster (densest 5pt behind entry)
+collapses (<50% size) or breaks (tape beyond far edge) — or when the same
+event happens in the ES book — beats holding to the fixed 12.5/30 bracket.
+
+**IS result (EXP-0102 dig): null/negative** — NQ collapse −0.17 (SE 1.11),
+NQ break −1.71 (SE 1.57), ES collapse −0.63 (SE 0.84), ES break fired once
+while open. Frozen as EXP-0102 secondaries E1–E4 (descriptive on fresh
+sample only). See `docs/EXP-0101_LIVE_TRADE_MGMT_REVIEW.md` §9.3.
+
+---
+
+## H101 — Whole-hundred trapped-reclaim filter on frozen hosts
+
+NQ reversals cluster at whole hundreds (26900, 27000, …). In a **downtrend**,
+price pushing **up** into a whole hundred `L`, piercing it by only a small
+breach, then falling back **below** `L` traps breakout buyers wrong-side of
+`L` — a host **short** firing there, as close to `L` as possible, should
+outperform the same host unfiltered. Mirror for longs in an uptrend
+(down-pierce of `L`, reclaim back above `L`, host long).
+
+Levels are arithmetic (`L = 100·round(px/100)`), no IRT file. Distinct from
+H83–H91 (IRT LVN/HVN vicinity). Novel claim: pierce-then-reclaim (trapped
+side) + counter-to-approach trend alignment (primary = 1-min SMA50 + 5-bar
+slope).
+
+Hosts (frozen, no retune): raw MAT, frozen MAT (trend+VWAP), cont0061,
+CFADE, LST Momentum V1, LST Pitch & Catch V1. Primary arm A
+(trapped-reclaim); twins B touch-reject / C proximity-only / D still-beyond;
+placebo on half-hundreds (`L+50`). Dose-response / trend-grid = IS
+descriptive only — never promote inside this EXP.
+
+**Test:** EXP-0103 (`research/experiments/EXP-0103.yaml`,
+`research/features/whole_hundred.py`,
+`research/whole_hundred/exp_0103_whole_hundred.py`).
+**Result (EXP-0103): reject / park — Stage 1 event-study fail on all powered hosts (no Stage 2 P&L, no retune).** See `results/EXP-0103/`.
+
+---
+
+
+## H102 — Standalone whole-hundred claim→trap (big breach 10–20)
+
+Follow-up to H101/EXP-0103. Standalone NQ episodes: approach ≥20 pts into arithmetic hundred L, claim breach in [10, 20] pts, reclaim to origin side. Primary trend = SMA50 ∧ SMA100. Discovery freeze for EXP-0105 host filter; no ship from this EXP.
+
+**Test:** EXP-0104 (`research/experiments/EXP-0104.yaml`,
+`research/features/whole_hundred_episodes.py`,
+`research/whole_hundred/exp_0104_episodes.py`).
+**Result (EXP-0104): park / underpowered discovery — a-priori freeze entry_mode=reclaim written for EXP-0105 virgin accumulation (n_primary=0<50; no retune).** Frozen entry_mode=`reclaim`. See `results/EXP-0104/`.
+
+---
+
+## H103 — Big-breach whole-hundred keep-gate on frozen hosts
+
+Apply EXP-0104 frozen claim→trap (breach 10–20, dual-SMA, reclaim) as keep-gate on mat_raw / mat_frozen / cont0061. Twin = touch-reject. CFADE excluded a priori. Stage 0 on discovery; Stage 1/2 once on next virgin batch (≥30 signals or ≥20 sessions).
+
+**Test:** EXP-0105 (`research/experiments/EXP-0105.yaml`,
+`research/whole_hundred/exp_0105_big_breach.py`).
+**Result (EXP-0105): registered / waiting — Stage 0 discovery counts logged; accumulate next virgin batch to gate then run --virgin-batch once.** See `results/EXP-0105/`.
+
+---
+
+## H104 — WH big-breach context-filter bake-off (replace dual-SMA)
+
+Follow-up to H102/EXP-0104: dual-SMA zeroed primary keeps. Bake off ES+NQ dVPOC+DOP align (H91) vs VWAP-side / CD-MA / net30 / SMA50-only on breach-10–20 reclaim episodes. Freeze one context filter for EXP-0105 handoff; no ship from this EXP.
+
+**Test:** EXP-0106 (`research/experiments/EXP-0106.yaml`,
+`research/whole_hundred/exp_0106_context_filters.py`).
+**Result (EXP-0106): park / soft-freeze context_filter=cd_ma (best @60s with n≥10; did not clear full lift bars) — descriptive handoff only; do not treat as empirical PASS.** Frozen context_filter=`cd_ma` (basis=`soft_best_60s_under_bars`). See `results/EXP-0106/`.
+
+---
+## H105 — ES∩LVN fresh large order: minimum time-in-place
+
+Require the fresh large ES resting order to have rested ≥ N minutes before the first-touch fade is allowed (N = 0, 1, 2, 5, 10, 15).
+
+**Test:** EXP-0107 (`--min-age-min` in `research/irt_lvn/study_es_intraday_lvn_large.py`, `results/ES_INTRADAY_MINAGE_*`).
+**Result (EXP-0107): reject / park — all settings net negative on Oct (n=36 −51.8 … n=20 −22.8).**
+
+---
+
+## H106 — NQ open-snapshot clusters near round hundreds (fade)
+
+Large NQ open-book clusters within 5–10 pts of a multiple of 100 reverse on first touch. Open snapshot only.
+
+**Test:** EXP-0108 (`results/NQ_ROUND100_*`).
+**Result (EXP-0108): park / superseded — bracket-dependent, no robust edge; replaced by H107.**
+
+---
+
+## H107 — NQ intraday fresh large orders ±10 of a hundred: reversal fade
+
+Any fresh large NQ resting order (size ≥ max(session p99, 40)) appearing intraday within ±10 pts of a hundred is more likely to stop price than an equally large order >25 pts from a hundred. Primary cell frozen: cluster anchor, offset 4, min-age 5 min, SL15/TP30; kill if A is not positive Aug–Oct, does not beat B, or fails drop-best-month.
+
+**Test:** EXP-0109 (`research/irt_lvn/study_nq_intraday_round_cluster.py`, `results/NQ_INTRADAY_ROUND100/`).
+**Result (EXP-0109): reject — A −3.38 vs B +3.91; A beat B in 0/32 cells.**
+
+---
+
+## H108 — NQ intraday breakout through the H107 orders
+
+Mirror of H107: price runs through large hundred-level orders more often than through non-round controls. Continuation stop `offset` beyond the level after first touch (aggressor fill, 120 s window), TP/SL mirrored. Same promote gates as H107 plus drop-best-month.
+
+**Test:** EXP-0110 (`research/irt_lvn/study_nq_intraday_round_breakout.py`, `results/NQ_INTRADAY_ROUND100_BREAKOUT/`).
+**Result (EXP-0110): provisional pass (weak) — needs holdout.** Primary cell A n=46 41% WR +142 pts (avg +3.09, CI −2.78…+9.93, t=0.93), Aug–Oct +4.95, drop-best-month +1.53; B −2.78. Offset-8 cells flat; robust to latency/slip stress; Nov n=7 +10.21 (gate failed). Watchlist Tier 2.
+
+---
+
+## H109 — ES momentum alignment as filter on H107/H108
+
+Causal ES 5-min vol-normalised return aligned (≥ +0.5) or diverging (≤ −0.5) with the push direction separates winners from losers.
+
+**Test:** EXP-0111 (`research/irt_lvn/es_momentum_filter.py`, `report_nq_round_breakout_es.py`).
+**Result (EXP-0111): reject — thresholds degenerate (0 diverging trades), placebo at chance.**
+
+---
+
+## H110 — ES fresh large orders at whole 100s / 50s / 20s: fade and breakout
+
+ES counterpart of H107/H108. Fresh large resting ES orders within 2.5 pts of whole 100s, 50s (non-100) or 20s (non-50/100) behave differently from non-round controls (≥ 3.5 pts from any multiple of 10): they stop price (fade) or are run through (breakout). Primary arm ROUND_ALL vs CTRL, frozen cell cluster/off1/age5/SL4-TP8, both books; per-class and dose-response descriptive. Full frozen spec in the EXP-0112 run note.
+
+**Test:** EXP-0112 (`research/irt_lvn/study_es_intraday_round_levels.py`, `report_es_round_levels.py`, `results/ES_INTRADAY_ROUND_LEVELS/`).
+**Result (EXP-0112): reject / close — ROUND_ALL ≈ CTRL in both books (A−C ≈ +0.1 pt, CI ±1.4), Aug–Oct negative, 4/5 frozen gates fail; zero-slip ≈ flat. Nov direction-only (gate failed). See `results/ES_INTRADAY_ROUND_LEVELS/verdict.md`.**
+
+---
+
+## H111 — NQ breakout primary cell: side and time-of-day
+
+Descriptive split of the EXP-0110 primary-cell trades. Post-hoc; no gate.
+
+**Test:** EXP-0113 (`research/irt_lvn/check_nq_breakout_sanity.py`, `results/NQ_BREAKOUT_FOLLOWUP/check4_sanity.md`).
+**Result (EXP-0113): descriptive — the net is concentrated in trades entered 60+ min after the open (+258, n=24) with the first hour negative (−116, n=22); long and short both positive. Risk flag for H108, not a gate.**
+
+---
+
+## H112 — NQ breakout: consumed vs pulled resting order at the touch
+
+A breakout through a large resting order works better when the order was consumed on the tape before the touch (absorption-then-break) than when it was pulled (vacuum). Classes frozen in EXP-0114.
+
+**Test:** EXP-0114 (sidecar pass over `trades.parquet` / `depth.parquet`, `results/NQ_BREAKOUT_FOLLOWUP/`).
+**Result (EXP-0114): reject — the pre-registered classes do not separate the touched orders (consumed empty; 57 of 59 mixed). Mixed class P(A≤B) 0.105, fails the 0.10 gate. No survivor.**
+
+---
+
+## H113 — NQ open-snapshot band12 clusters traded as breakouts
+
+Breaking through large open-book clusters near hundreds (≤5 pts) is a continuation signal, the mirror of the NQ open-snapshot fade (H106).
+
+**Test:** EXP-0115 (`research/irt_lvn/study_nq_round_breakout_open.py`, `results/NQ_BREAKOUT_FOLLOWUP/`).
+**Result (EXP-0115): reject — NEAR breakout SL30/TP20 averages −0.01 (n=82) against FAR −0.50; SL15/TP30 NEAR −2.42 vs FAR −0.89. Breakout is not a mirror of the fade. No survivor.**
+
+---
+
+## H114 — NQ aggregated-band / sticky-age resting-order definition
+
+Large resting liquidity defined as an aggregated band (summed size over contiguous ticks ≤2 pts) with a sticky age clock gives a cleaner breakout signal than the single-tick ≥40 rule of H107/H108.
+
+**Test:** EXP-0116 (`detect_session` option `band_ticks` / `sticky_sec`, new events file, frozen breakout cell). Definition amended before run (aligned 2-pt bins; p99 threshold; sticky end on sustained dip), see EXP-0116 run note.
+**Result (EXP-0116): reject — the band/sticky definition does not reproduce the edge: A −1.00 (n=180) vs B −1.86 (n=264), P(A≤B) 0.33, drop-best −2.25. 2/4 gates. No survivor.**
+
+---
+
+## H115 — Pitch-and-Catch dwell + consolidation breakdown
+
+Chart-driven retest (example NQ 2026-04-30 ~16:30–16:35 UK): (1) high volume on the approach leg, (2) high volume at the peak/trough, (3) quick ≥20 pt dump within ≤60 s, (4) ≥60 s sideways on lower volume without reclaiming the extreme, then **continuation entry on break of the consolidation extreme**. Novel vs legacy Pitch-and-Catch (no dwell clock), LST PC_V1 (5–10 s stall fade), and H25/EXP-0031 (quiet dump ~8 s mean, no 60 s hold / breakdown).
+
+Frozen gates in `research/experiments/EXP-0117.yaml`. Twins: B = dump-only continuation (no dwell); C = dwell + breakdown without consolid volume gate; null = time-matched random RTH. Stage 1 event study only; no Stage 2 P&L / Java until PASS.
+
+**Test:** EXP-0117 (`research/pitch_catch/exp_0117_dwell_breakdown.py`, `research/features/pitch_catch_dwell.py`).
+**Result (EXP-0117): reject / park — Stage 1 fail.** Primary A n=0 (consolid vol gate empty); B dump-only n=2429 @60s −0.70; C dwell-no-vol n=59 @60s +1.66 but @300s −0.79 (descriptive only, no retune). Sanity `300426`: annotated tip fails frozen profile HV; near-miss cancels on range&gt;15. See `results/EXP-0117/`.
+
+---
+
+## H116 — Pitch-and-Catch V2: cps quiet + ≥60s vs 30–59s hold
+
+Follow-up to H115/EXP-0117. Peak HV = 250ms cluster ≥ mult × rolling avg. Approach HV = approach cps ≥ mult × equal-duration pre-approach cps. Quiet = consolid_cps ÷ dump_cps ≤ quiet_frac. Consolid clock starts after dump impulse completes (bounce ≥ confirm). Same breakdown entry; primary test whether **hold ≥60s** beats **hold 30–59s** (matched on UK hour × dump-pts tercile) on @60s mean path.
+
+**Test:** EXP-0118 (`research/pitch_catch/exp_0118_hold_compare.py`, `research/features/pitch_catch_dwell_v2.py`).
+**Result (EXP-0118): discovery PASS; virgin park / underpowered (fail).** Discovery: quiet n=169; ≥60s n=57 @60s +1.85 vs 30–59s n=112 −0.20; matched lift +2.16 / +1.59. Virgin 17d: n_long=7 / n_short=8 (below floors 10); matched @60s lift **−6.5** (direction flips). **No Stage 2 / no Java.** See `results/EXP-0118/` + `virgin_verdict.md`.
+
+---
+
 ## Unregistered candidates (no H-number yet)
 
 Post-EXP-0050 dig map: **`docs/CORRELATED_IDEAS_2026-10-23.md` §8**.

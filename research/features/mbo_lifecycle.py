@@ -103,10 +103,16 @@ class LifecycleEvent:
 
 
 def _rth_mask_uk(ts_ns: np.ndarray) -> np.ndarray:
-    sec = ((ts_ns // NS) + 3600) % 86400
-    start = 14 * 3600 + 30 * 60
-    end = 17 * 3600
-    return (sec >= start) & (sec <= end)
+    """True inside the CME-anchored UK research window (DST-safe)."""
+    from datetime import datetime, timezone
+
+    from research.session_clock import uk_bounds_ns
+
+    if len(ts_ns) == 0:
+        return np.zeros(0, dtype=bool)
+    # Bounds from the median stamp (same calendar day for a session extract).
+    lo, hi = uk_bounds_ns(int(ts_ns[len(ts_ns) // 2]))
+    return (ts_ns >= lo) & (ts_ns <= hi)
 
 
 def resolve_mbo_events(

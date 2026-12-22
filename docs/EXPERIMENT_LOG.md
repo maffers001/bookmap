@@ -115,10 +115,156 @@
 | EXP-0098 | H89 HVN approach-path dig (NQ) | ran — **reject / park** | clean sessions + IRT | reject / park — Stage 1 event-study fail (no Stage 2 P&L, no retune; neighbours not promoted); see notes |
 | EXP-0099 | H90 HVN approach-path dig (ES) | ran — **reject / park** | clean sessions + IRT | reject / park — Stage 1 event-study fail (no Stage 2 P&L, no retune; neighbours not promoted); see notes |
 | EXP-0100 | H91 both-mkt above/below dVPOC+DOP (host dig) | ran — **reject / park** | clean sessions + IRT | reject / park — Stage 1 event-study fail (no promote; host dig descriptive only); see notes |
+| EXP-0101 | H92 live PA-05 dynamic trade mgmt (OF) | Stage0 **PARK**; IS ran; OOS once **fail**; **post-run audit** | PA-05 live + 31 parquet days | park: aligned 77/107 Oct, OOS aligned 24&lt;30; freeze P4 IS +0.71 / OOS −2.34; audit: baseline≠live exits, P2/P1/P5/P6 defects, Oct dupes, DST patch suspect; see `docs/EXP-0101_LIVE_TRADE_MGMT_REVIEW.md` |
+| EXP-0102 | H98–H100 scale-up / wall events (live PA-05) | **registered — frozen, not run** | fresh only (Nov + systematic fwd) | A1 add-on +4/10s SL−12 frozen; W1/E1–E4 secondaries from IS digs (neg/null priors); FORWARD locked; see review §9 |
+| EXP-0103 | H101 Whole-hundred trapped-reclaim filter | ran — **reject / park** | clean 113d + locked virgin 17d | reject / park — Stage 1 event-study fail on all powered hosts (no Stage 2 P&L, no retune); see notes |
+| EXP-0104 | H102 Standalone WH claim→trap (breach 10–20) | ran — **park / underpowered discovery** | clean discovery excl. virgin holdout | park / underpowered discovery — a-priori freeze entry_mode=reclaim written for EXP-0105 virgin accumulation (n_primary=0<50; no retune); see notes |
+| EXP-0105 | H103 Big-breach WH keep-gate | ran — **registered / waiting** | discovery Stage 0; virgin gated | registered / waiting — Stage 0 discovery counts logged; accumulate next virgin batch to gate then run --virgin-batch once; see notes |
+| EXP-0106 | H104 WH context-filter bake-off | ran — **park / soft-freeze context_filter=cd_ma (best @60s with n≥10; did not clear full lift bars)** | EXP-0104 reclaim discovery | park / soft-freeze context_filter=cd_ma (best @60s with n≥10; did not clear full lift bars) — descriptive handoff only; do not treat as empirical PASS; see notes |
+
+| EXP-0107 | H105 ES∩LVN fresh-large-order minimum time-in-place | ran — **reject / park** | ES Oct 14d | every min-age setting net negative (0/1/2: n=36 −51.8; 5: n=34 −35.0; 10: n=4 −27.2; 15: n=20 −22.8); no setting rescues the intraday LVN fade; see notes |
+| EXP-0108 | H106 NQ open-snapshot clusters near round hundreds (fade) | ran — **park / superseded** | NQ Apr–Oct, open snapshot | no robust edge: bracket-dependent (NEAR SL30/TP20 +272 n=96 but 15/30 −62), superseded by the intraday study (EXP-0109); see notes |
+| EXP-0109 | H107 NQ intraday fresh large orders ±10 of a hundred (reversal fade) | ran — **reject (kill)** | NQ 150d Apr–Oct | A −3.38 vs control B +3.91 (n=52/51); A beat B in 0/32 cells; Aug–Oct −0.50; see notes |
+| EXP-0110 | H108 NQ intraday breakout through the same hundred-level orders | ran — **provisional pass (weak) — needs holdout** | NQ 150d Apr–Oct (+10d Nov direction check) | all 3 frozen gates met: A +3.09 n=46 WR 41% +142 pts, Aug–Oct +4.95, drop-best-month +1.53; B −2.78; CI [−2.78, +9.93] t=0.93; offset-8 cells flat; Nov n=7 +10.21 (gate failed); on Tier 2 watchlist; see notes |
+| EXP-0111 | H109 ES 5-min momentum alignment as filter on EXP-0109/0110 | ran — **reject** | same trades | frozen ±0.5 thresholds degenerate (0 diverging trades); placebo ranks 26–33%; no value; see notes |
+| EXP-0112 | H110 ES fresh large orders at whole 100s/50s/20s — reversal fade and breakout | ran — **reject (close)** | ES Apr–Oct 150d; Nov once (gate failed) | fade ROUND_ALL n=112 −0.20 vs CTRL −0.30; breakout n=101 −0.34 vs −0.41; A−C ≈ +0.1; Aug–Oct −0.75/−0.46; 4/5 gates fail in both books; see notes |
+| EXP-0113 | H111 NQ breakout primary cell: side and time-of-day split (check 4) | ran — **descriptive, post-hoc** | same 46 trades, Apr–Oct | long n=32 +89 (avg +2.78); short n=14 +53; first hour n=22 −116 (avg −5.27); 60 min+ n=24 +258 (avg +10.75); stop rule not triggered; not pre-registered, cannot promote; see `results/NQ_BREAKOUT_FOLLOWUP/check4_sanity.md` |
+| EXP-0114 | H112 NQ breakout: consumed vs pulled resting order at touch (check 1) | ran — **reject (no split)** | NQ Apr–Oct 150d | consumed 0 (empty by construction); mixed 57/59 A; pulled 2/59 A; mixed A +3.50 vs B −2.50, P(A≤B) 0.105 (fails); ALL P 0.108; no survivor; see `results/NQ_BREAKOUT_FOLLOWUP/check1_eaten_pulled.md` |
+| EXP-0115 | H113 NQ open-snapshot band12 clusters traded as breakouts (check 2) | ran — **reject** | open-snapshot Apr–Oct; Nov direction only | SL30/TP20 off4: NEAR n=82 −0.01 vs FAR −0.50, P 0.44, off8 NEAR −1.52; SL15/TP30 off4: NEAR −2.42 vs FAR −0.89; no survivor; see `results/NQ_BREAKOUT_FOLLOWUP/check2_open/summary.md` |
+| EXP-0116 | H114 NQ aggregated-band / sticky-age resting-order definition (check 3) | ran — **reject (2/4 gates)** | NQ Apr–Oct 150d (new detect pass, regression passed) | band A n=180 −1.00 vs B n=264 −1.86 (A−B +0.86); Aug–Oct A +1.29; drop-best −2.25; P(A≤B) 0.33; see `results/NQ_BREAKOUT_FOLLOWUP/check3_bands.md` |
+| EXP-0117 | H115 Pitch-and-Catch dwell + consolid breakdown | ran — **reject / park (Stage 1)** | NQ discovery 131d (17 virgin held out) | primary A n=0; B n=2429 @60s −0.70; C n=59 @60s +1.66 / @300s −0.79; sanity 300426 tip fails profile HV; see `results/EXP-0117/` |
+| EXP-0118 | H116 Pitch-and-Catch V2 cps quiet + hold ≥60 vs 30–59 | discovery **PASS**; virgin **park / underpowered** | NQ 131d disc + 17d virgin | disc ≥60s +1.85 vs 30–59s −0.20 (matched +2.16); virgin n=7/8, matched @60s lift −6.5; no Stage 2; see `results/EXP-0118/` |
 
 ## Run notes
 
+### 2026-12-02 — NQ breakout follow-up checks (EXP-0113…0116, H111–H114)
 
+- **Gates (all four checks).** EXP-0110 promote gates: A positive Aug–Oct; A beats control in the same cell; survives drop-best-month; bootstrap P(A≤B) < 0.10; offset consistency. Apr–Oct is already the EXP-0110 discovery sample, so any survivor is labelled **"discovered, needs holdout"**, not promoted. Parquet ends at session 131126; a real holdout needs December converted.
+- **EXP-0113 (check 4, run first, read-only).** Split of the 46 primary-cell trades (`A_cluster_off4_age5_sl15_tp30`) by side and by time since the CME-aligned open snap (first hour `t_entry_s < 3600` vs later). Result: long +89 (n=32), short +53 (n=14); first hour −116 (n=22, avg −5.27); 60 min+ +258 (n=24, avg +10.75). Stop rule (all one side or one bucket) not triggered. This is a post-hoc stratification and is not a gate; it is a concentration risk to carry into checks 1–3.
+- **EXP-0114 (check 1, frozen before run).** For each touched A/B event, measure traded volume at the order's price in `[birth_ns, touch_ns)` from `trades.parquet`, and size decay from `depth.parquet`. Classes: **consumed** = traded volume at the price on the resting side, from birth to touch, ≥ 50% of peak size before touch; **pulled** = traded volume < 10% of peak AND size at touch ≤ 50% of peak (size fell without trading); **mixed** = everything else. Peak = max(size at birth, max depth size at that price before touch). (Threshold for "size fell" added before run.) Breakout avg per class within A, against B in the same class. Class n < 15 is descriptive only.
+- **EXP-0115 (check 2, frozen before run).** Open-snapshot band12 clusters (`results/open_clusters_nq_band12_*2026.csv`), size ≥ 40, same NEAR (≤5 of hundred) / FAR split as `NQ_ROUND100_FADE`. Breakout: stop entry offset 4 beyond the cluster price, aggressor fill, 120 s window, mirrored SL/TP. Primary SL30/TP20 (mirrors the fade cell), secondary SL15/TP30. Nov export (`open_clusters_nq_band12_nov2026.csv`) is direction only.
+- **EXP-0116 (check 3, frozen before run).** New definition as an option in `detect_session` (default unchanged). Amended before any run: (i) band = **aligned 8-tick (2 pt) bins** on one side, not free contiguous bands (approximation to keep the depth pass vectorised); (ii) band threshold = max(40, session p99 of positive bin totals in the first 30 min), mirroring the single-tick rule, because a fixed 40 floor sits far below a typical 2-pt bin total and would fire almost everywhere; (iii) level = the tick whose update pushed the bin over threshold; (iv) sticky age: an event ends only on a sustained drop below 50% of threshold for ≥ 60 s (dip start = end time); brief dips and re-crossings inside an event do not restart age. Regression gate: default output must equal `results/NQ_INTRADAY_ROUND100/events.csv` on the same three sessions as before (010426, 160426, 291026). If the regression fails, check 3 does not run. Then rerun the frozen breakout cell on the new events file.
+- **Multiplicity.** Four checks, plus several cells each (check 2: 2 brackets × 2 groups; check 1: 3 classes × 2 arms). Every result is reported, including nulls; none is picked as "best".
+
+### 2026-11-30 — EXP-0112 ES whole-number levels run (H110)
+
+- Verdict: **reject / close — neither book passes the frozen gates** (`results/ES_INTRADAY_ROUND_LEVELS/verdict.md`, `report.md`, `gates.json`).
+- Census gate passed (fade 190 / breakout 154 fillable ROUND_ALL events pre-dedupe). Primary cell (cluster/off1/age5/SL4-TP8): fade ROUND_ALL n=112 WR 35% net −22.0 avg −0.20 (CI −1.27…+0.88) vs CTRL n=168 −0.30; breakout ROUND_ALL n=101 WR 34% net −33.9 avg −0.34 (CI −1.40…+0.73) vs CTRL n=133 −0.41. ROUND_ALL − CTRL ≈ +0.1 (P(A≤C) 0.44/0.46). Aug–Oct −0.75 / −0.46; drop-best-month −0.41 / −0.50; offset-1 cells with A>0: 2/20 and 0/20. Zero exit slip ≈ flat; +1 tick makes both clearly negative. H100/H50 n ≤ 13 (descriptive). No dose-response.
+- Nov (10 sessions, run once; census gate failed 29/26 < 30): fade ROUND −2.58 (n=20) vs CTRL −2.09; breakout ROUND +1.94 (n=19) vs CTRL +2.83 — direction only, no round-number effect.
+- ES vs NQ overlap: ~25% same-direction trades within 15 min; daily P&L corr +0.14 (fade) / +0.31 (breakout). The ES null lowers confidence in the NQ breakout (EXP-0110) but does not by itself kill it; status stays Tier 2 provisional.
+- Code: `research/irt_lvn/study_es_intraday_round_levels.py` (detect/census/simulate), `report_es_round_levels.py`; NQ detector `detect_session` was parameterised by `market`/`classify` (NQ output verified identical on 3 sessions). `census_nq_depth_sizes.py` now takes a market argument.
+
+### 2026-11-30 — EXP-0112 ES whole-number levels registered (H110) — FROZEN before any ES P&L
+
+Repeat of EXP-0109/0110 on **ES** with three whole-number grids, both directions. Only a P&L-free depth-size census was run before freezing (ES first-30-min depth sizes, 11 sessions Apr/Jul/Oct: median p50 19, p90 45, **p99 83**, p99.5 97, p99.9 143, so the session p99 binds and the 40 floor does not).
+
+- **Events:** fresh large resting ES order, size crosses max(session p99 of first 30 min, **40**) from below; ≥ **4.0** pts from the last print (NQ 15 pts scaled by ~1/4); correct side of mid; level not traded since open−60 s; disarm if size drops below threshold or unarmed > 90 min; entry ≤ 17:00 → EOS 21:00 UK (CME-aligned `_session_times`).
+- **Level classes (mutually exclusive, by the order's price; tol = 2.5 pts):** H100 = within tol of a multiple of 100; H50 = within tol of a multiple of 50 that is not a multiple of 100; H20 = within tol of a multiple of 20 that is not a multiple of 50 or 100 (in practice not a multiple of 100); CTRL = ≥ 3.5 pts from every multiple of 10; grey (dropped) = everything else.
+- **Primary arm:** ROUND_ALL = H100 ∪ H50 ∪ H20 vs CTRL. Per-class cells and dose-response (H100 > H50 > H20 > CTRL) are descriptive only.
+- **Trigger/fill:** first print through the level while the order still rests and ≥ min-age after birth. Fade = limit `offset` beyond the level, aggressor on resting side; breakout = stop `offset` beyond the level, aggressor fill within **120 s**; TP/SL mirrored.
+- **Grid (frozen):** offsets 1 (primary), 2; min-age 5 (primary), 0, 1, 10; SL/TP **4/8 (primary)**, 2.5/5, 5/7.5, 5/10, 8/16; anchors cluster (primary) and round. Costs: commission **0.125**, slip **0.25**. Dedupe: one trade per (session, side, level) where level = the class level (CTRL: the cluster price), first fill wins, then `_flat_only`.
+- **Splits:** discovery Apr–Jul, judgement Aug–Oct; Nov (10 sessions) run once at the end.
+- **Census gate:** ROUND_ALL fillable events at the primary cell ≥ 30 per book, else report and stop. A class with < 15 is descriptive only.
+- **Promote (per book):** ROUND_ALL positive Aug–Oct AND beats CTRL in the same cell AND survives dropping its best month AND bootstrap P(A ≤ CTRL) < 0.10 AND A > 0 in ≥ 75% of offset-1 cells. Kill: A does not beat CTRL for both books → ES round-number idea closed. Anything passing only after a post-hoc split is "discovered, needs holdout".
+- **Caveats stated in advance:** ES and NQ move together, so an ES pass is a near-replication (diagnostic: same-direction NQ trade within 15 min); ES slip is a larger share of a 4-pt stop (zero-slip and +1-tick rows reported); Oct 21–31 and Nov are not virgin for NQ.
+- Code (to be built): `research/irt_lvn/study_es_intraday_round_levels.py`, `report_es_round_levels.py`; results `results/ES_INTRADAY_ROUND_LEVELS/`.
+
+### 2026-11-30 — NQ round-hundred large-order programme (EXP-0107…0111, H105–H109)
+
+- **Construction (new vs EXP-0103/0104/0106).** Those tested tape-based reclaim/trap at arithmetic hundreds. This programme uses *fresh large resting orders* from depth: size crosses max(session p99 of first 30 min, 40) from below, ≥15 pts from the last print, correct side of mid, level not traded since open−60 s. Arm A = within 10 pts of a hundred; arm B (control) = >25 pts away. First print through the level while the order still rests and ≥ min-age after birth triggers the trade. Fills need the aggressor on the resting side; NQ commission 0.25, slip 0.25; one trade per (session, side, hundred); discovery Apr–Jul, judgement Aug–Oct. Code: `research/irt_lvn/study_nq_intraday_round_cluster.py` (detect + fade), `study_nq_intraday_round_breakout.py`, `es_momentum_filter.py`, `report_nq_intraday_round.py`, `report_nq_round_breakout_es.py`.
+- **EXP-0107 (ES min-time-in-place).** `--min-age-min` added to `study_es_intraday_lvn_large.py`. All settings net negative on Oct (see table). Not retried.
+- **EXP-0108 (open snapshot).** Open-only NQ band12 clusters near hundreds. Result is bracket-dependent and was not robust; the user's question "open only or any time?" led to the intraday study.
+- **EXP-0109 (intraday fade) — killed.** Primary cell (cluster, off4, age5, SL15/TP30): A n=52 −3.38 vs B n=51 +3.91, A−B −7.3 (CI −15.2…+1.4); A beat B in 0/32 cluster cells. Results `results/NQ_INTRADAY_ROUND100/` (`verdict.md`). Caveats: effective size threshold is the 40 floor (NQ p99 ≈ 10); mid = last print; flickering orders restart age.
+- **EXP-0110 (breakout) — provisional pass.** Same events, continuation stop `offset` beyond the level, aggressor fill within a 120 s window (my addition), TP/SL mirrored. Primary cell (cluster, off4, age5, SL15/TP30): A n=46, 19 wins (41%), net +142.0, avg +3.09, 5/7 months positive (Apr +14, May −32.5, Jun +39, Jul +12.5, Aug +26.5, Sep −3, Oct +85.5); B n=46 WR 28% −128. Aug–Oct A +4.95 (n=22); drop-best-month (Oct) +1.53 (n=37). A−B +5.87 (CI −2.9…+14.7, P(A≤B)=0.11). Offset 4: A>0 in 16/16 cells, A>B 16/16; offset 8: A>0 in 2/16. Fill stress (`..._STRESS/`): +2 ticks slip +2.59, 500 ms delay +2.98, 1 s +2.38, 500 ms+1 tick +2.73 — not a latency artefact. Nov (10 sessions, `..._BREAKOUT_NOV/`): census gate failed (8 vs 30); A n=7 +10.21, B n=10 −2.00 — direction only. Verdict `results/NQ_INTRADAY_ROUND100_BREAKOUT/verdict.md`. Status: **not promoted**; Tier 2 watchlist; needs ~60 more A trades or a new virgin window.
+- **EXP-0111 (ES momentum filter).** score5 = ES 5-min return / (ES 1-min return std over prior 30 min × √5), alignment = push direction × score; confirming ≥ +0.5, diverging ≤ −0.5. Causality checks passed (`es_filter_checks.md`). On the primary cells there are 0 diverging trades (breakout 32/14/0, fade 42/10/0), alignment range ≈ −0.35…+3 (the trigger itself implies ES moved the same way). Placebo ranks 33% (breakout) / 26% (fade). Post-hoc median split (not pre-registered, n≈25/half): breakout +4.07 vs +2.11, fade +0.08 vs −6.85, descriptive only. Answer: ES is not worth it as a filter for the reversal trade. Report `results/NQ_INTRADAY_ROUND100_BREAKOUT/es_filter_report.md`.
+- **Virgin-window note.** NQ events cover 21–31 Oct and 2–13 Nov, which overlaps the "locked virgin 21 Oct–13 Nov" window used by EXP-0103/0105. Those are different hypotheses, but the NQ breakout can no longer treat that window as virgin; the Nov check is direction-only.
+
+### 2026-11-19 — EXP-0103 whole-hundred trapped-reclaim registered (H101)
+
+- Frozen: EXP-0103.yaml / H101. Arithmetic whole-hundred levels (no IRT).
+  Primary A = cross within 120s, 0&lt;breach≤20, reclaim to origin side,
+  dist≤5, SMA50 trend-aligned fade. Twins B touch-reject / C proximity /
+  D still-beyond; placebo half-hundreds (`L+50`).
+- Hosts: mat_raw, mat_frozen, cont0061, cfade, lst_mom, lst_pc (LST likely
+  Stage 0 park on power). Dose-response / trend-grid = IS descriptive only.
+- Virgin 21 Oct–13 Nov locked until Stage 2 pass. No Java in this EXP.
+- Feature: `research/features/whole_hundred.py`.
+- Runner: `python -m research.whole_hundred.exp_0103_whole_hundred`.
+
+### 2026-11-19 — EXP-0103 whole-hundred trapped-reclaim (H101)
+
+- Verdict: **reject / park — Stage 1 event-study fail on all powered hosts
+  (no Stage 2 P&L, no retune)**
+- Stage 0: truncation PASS. Power PASS mat_raw A=105/89 trades,
+  mat_frozen A=105/81, cont0061 A=113/84. CFADE A=6 park. LST skipped
+  (no features CSV).
+- Stage 1 (mat_raw A n=105): @60s **−1.26** vs D −2.05 (lift vs D fails
+  +0.79 < +1.0), vs C −0.06, vs null +0.99 — loses null and C. Beats
+  placebo A50 (−2.09) and @300s beats D. Touch-reject B @60s **+1.67**
+  looks better than A but cannot promote (descriptive). Same fail pattern
+  on mat_frozen / cont0061.
+- No Java. Dose-response IS heatmap in `results/EXP-0103/report.json`.
+- Results: `results/EXP-0103/`.
+- Runner: `python -m research.whole_hundred.exp_0103_whole_hundred`.
+
+### 2026-11-19 — EXP-0104 standalone WH claim→trap (H102)
+
+- Verdict: **park / underpowered discovery — a-priori freeze entry_mode=reclaim written for EXP-0105 virgin accumulation (n_primary=0<50; no retune)**
+- Frozen entry_mode: `reclaim`
+- Results: `results/EXP-0104/`.
+- Runner: `python -m research.whole_hundred.exp_0104_episodes`.
+
+### 2026-11-14 — EXP-0101 live PA-05 dynamic trade management registered (H92)
+
+- Frozen: EXP-0101.yaml / H92. Baseline fixed TP 12.5 / SL 30 on tick path
+  (300s primary; 60/120/600s sensitivity). Account PA-APEX-184786-05 only.
+- Split: IS trades #1–64 (31 Jul–13 Oct); OOS #65–102 (15–30 Oct);
+  November fills locked as forward holdout (hash in live_mgmt manifest).
+- Policies P1–P6 pre-registered; at most one frozen for OOS. Queued H93–H97
+  (vol-scaled stop, LVN corridor, entry-quality sizing, TOD, reverse-on-stop)
+  must not peek OOS/November during this EXP.
+- Modules: `research/live_mgmt/`; features: `research/features/live_trade_context.py`.
+- Runner / notebook: `python -m research.live_mgmt.run_exp_0101` and
+  `research/live_mgmt/Live_Trade_Management.ipynb`.
+
+### 2026-11-14 — EXP-0101 Stage 0 + IS/OOS (H92)
+
+- Fills rebuilt: live_trades.xlsx now 133 PA-05 trades (26 FORWARD Nov).
+- Stage 0: aligned **77/133** (IS 53/64, OOS 24/43, FORWARD 0/26). All misses =
+  missing parquet sessions (late Oct + Nov not converted). DST IDs 83–87: 5/5 OK.
+- **PARK** vs kill bars (Oct corpus aligned 77&lt;80; OOS aligned 24&lt;30).
+- Features extracted on 77 aligned trades (depth windowed; MBO skipped for runtime —
+  re-run without `--skip-mbo` after more sessions land).
+- IS board (1-tick slip): only **P4** beat baseline (lift +0.71pt; neighbours
+  decision_sec 10–18 also ≥0; 20 flips). P1–P3/P6 all negative lift on IS.
+- Freeze P4 (decision_sec=15, min_progress=2). OOS once: lift **−2.34**, sign flip,
+  both halves negative, n=24. **Promotion fail.** FORWARD not opened.
+- Shadow-mode spec **not** written. Next: convert missing sessions
+  (`to_parquet`), re-run Stage 0+; do not retune against this OOS.
+- Artefacts: `results/EXP-0101/`, `data/features/live_mgmt/`.
+
+### 2026-11-14 — EXP-0101 post-run audit / review note
+
+- Full write-up: **`docs/EXP-0101_LIVE_TRADE_MGMT_REVIEW.md`**.
+- Operator context: early sample often closed manually; last week attempting
+  systematic 12.5/30 after separate research favoured that bracket.
+- Audit highlights: Oct trade duplicates from Nov merge; DST −1h patch
+  mismatches Bookmap (UTC fallback hid it); P2 stop inside densest band with
+  no size gate; P1 mostly shortens TP + look-ahead; P5 never fires; P6
+  collapses to breakeven; MBO skipped; Stage 0 park overridden.
+- IS digs worth a corrected re-test: early MFE≥4@5s; standout level *break*
+  as exit (not stop-behind); blind tighter SL loses; do not reopen FORWARD yet.
+
+### 2026-11-14 — EXP-0102 registered (H98–H100): frozen scale-up + wall-event secondaries
+
+- Frozen primary **A1**: +4pt within 10s → add 1 lot; added TP at original
+  12.5 level, SL 12pt below trigger; original 12.5/30. Validation only on
+  Nov-after-conversion + systematic trades from 2026-11-14 (FORWARD locked).
+- IS digs (`dig_wall_events.py`): extend-on-wall-taken −1.18 (W1); exit
+  triggers NQ collapse −0.17 / NQ break −1.71 / ES collapse −0.63 / ES break
+  n=1 fired (E1–E4 secondaries, negative/null priors).
+- Burned-OOS descriptive for add-on: stop-at-entry failed (−2.42, n=12);
+  do not cite Oct OOS as validation. See review doc §9.
 
 
 ### 2026-11-01 — EXP-0100 both-mkt dVPOC+DOP align registered (H91)
@@ -1398,3 +1544,53 @@ Same mistake pattern as the first EXP-0036 fade close: treating continuation hit
 - Cause: ES tick vs IRT bar-smear (~2 pt); not a missed mid-session refresh.
 - Also fixed replay with newer seed dropping session `daily` when no minutes (`LvnLiveVap` / v13 JAR).
 - Write-up: `results/LVN_OCT7_7813_DISCREPANCY/summary.md`.
+
+### 2026-11-19 — EXP-0105 big-breach WH keep-gate (H103)
+
+- Verdict: **registered / waiting — Stage 0 discovery counts logged; accumulate next virgin batch to gate then run --virgin-batch once**
+- Freeze: a-priori from EXP-0104 (`results/EXP-0104/FREEZE_SPEC.json`, basis=`a_priori_underpowered`).
+- Stage 0 discovery A counts (not for pass/fail): mat_raw=2, mat_frozen=2, cont0061=2 on 131 sessions.
+- Next virgin after holdout currently on disk: **0** — keep accumulating; run once via `--virgin-batch` when ≥30 A or ≥20 sessions (whichever later).
+- Phase 3 Java/side-split: `docs/EXP-0105_JAVA_PARITY_PLAN.md` (BLOCKED until virgin PASS).
+- Results: `results/EXP-0105/` · lockbox: `results/EXP-0105/VIRGIN_LOCKBOX.md`.
+- Runner: `python -m research.whole_hundred.exp_0105_big_breach`.
+
+### 2026-11-19 — EXP-0103 LST Stage 0 close-out
+
+- Built `results/EXP-0103/lst_features.csv` (n=487; mom=106; pc=122) via `research.whole_hundred.build_lst_features`.
+- Semi-virgin LST Stage 0: lst_mom A=0, lst_pc A=0 (underpowered) — **cannot rescue H101**.
+- Patch: `python -m research.whole_hundred._lst_stage0_patch`.
+
+### 2026-11-19 — EXP-0106 WH context-filter bake-off (H104)
+
+- Verdict: **park / soft-freeze context_filter=cd_ma (best @60s with n≥10; did not clear full lift bars) — descriptive handoff only; do not treat as empirical PASS**
+- Frozen context_filter: `cd_ma` (basis=`soft_best_60s_under_bars`)
+- Results: `results/EXP-0106/`.
+- Runner: `python -m research.whole_hundred.exp_0106_context_filters`.
+
+### 2026-12-05 — EXP-0117 Pitch-and-Catch dwell + breakdown (H115)
+
+- Verdict: **reject / park — Stage 1 fail** (primary A n=0; no lift vs B/null).
+- Sanity `300426` 16:30–35: annotated HV tip fails frozen profile peak/approach ≥1.5×; near-miss hold cancels on consolid range &gt;15 pts.
+- Discovery 131 sessions: B n=2429 @60s −0.70; C n=59 @60s +1.66 / @300s −0.79 (descriptive only — not a promote).
+- No Stage 2 / no Java.
+- Results: `results/EXP-0117/`.
+- Runner: `python -m research.pitch_catch.exp_0117_dwell_breakdown`.
+
+### 2026-12-05 — EXP-0118 Pitch-and-Catch V2 hold bake-off (H116)
+
+- Verdict: **PASS (Stage 1)** — hold ≥60s beats 30–59s on matched @60s path.
+- V2 gates: 250ms cluster peak HV; approach cps vs equal-duration pre-approach; quiet = consolid_cps/dump_cps ≤0.70; consolid after dump bounce; breakdown entry.
+- Discovery 131 sessions: quiet n=169; ≥60s n=57 @60s **+1.85** / @300s +0.67; 30–59s n=112 @60s **−0.20**; matched 55 pairs lift **+2.16** @60s / **+1.59** @300s.
+- Sanity `300426`: quiet fire in window (long trough ~27395, hold 75s) — not the annotated short tip ~27437; short near-miss quiet_r=0.83 fails 0.70.
+- Results: `results/EXP-0118/`.
+- Runner: `python -m research.pitch_catch.exp_0118_hold_compare`.
+
+### 2026-12-06 — EXP-0118 virgin confirmation (H116)
+
+- Verdict: **park / underpowered** (also @60s direction fails).
+- 17 virgin sessions (frozen holdout): quiet n=15; ≥60s n=7 @60s **−5.14**; 30–59s n=8 @60s **+2.88**; matched 3 pairs lift **−6.5** @60s.
+- A priori floors n≥10 each bucket not met. Discovery edge not confirmed.
+- **No Stage 2 / no Java.** Do not retune on virgin.
+- Artefacts: `results/EXP-0118/virgin_verdict.md`, `virgin_summary.json`.
+- Runner: `python -m research.pitch_catch.exp_0118_hold_compare --virgin`.

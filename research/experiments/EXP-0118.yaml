@@ -1,0 +1,77 @@
+name: EXP-0118
+hypothesis: H116
+title: Pitch-and-Catch V2 — cps quiet + hold-duration bake-off
+description: >
+  Follow-up to EXP-0117/H115. Peak HV via 250ms cluster; approach HV via cps vs
+  equal-duration pre-approach; quiet = consolid_cps / dump_cps; consolid clock
+  starts after dump impulse completes (bounce ≥ confirm). Primary question:
+  does ≥60s hold beat 30–59s hold on the same breakdown entry? Matched on UK
+  hour + dump-pts tercile. Discovery excl. virgin holdout. Stage 1 only.
+
+detector: pitch_catch_dwell_v2
+window: "CME-anchored Chicago 08:30-11:00 (UK via session_clock)"
+exclude_sessions: ["200626", "220626", "300326", "smoke_synthetic"]
+virgin_holdout:
+  - "211026"
+  - "231026"
+  - "261026"
+  - "271026"
+  - "281026"
+  - "291026"
+  - "301026"
+  - "021126"
+  - "031126"
+  - "041126"
+  - "051126"
+  - "061126"
+  - "091126"
+  - "101126"
+  - "111126"
+  - "121126"
+  - "131126"
+
+primary:
+  peak_window_ms: 250
+  vol_avg_lookback_ms: 60000
+  high_vol_mult: 1.5
+  approach_leg_pts: 20.0
+  confirm_pts: 5.0
+  dump_min_pts: 20.0
+  dump_max_sec: 60.0
+  consolid_min_sec: 30.0
+  consolid_max_range_pts: 15.0
+  reclaim_pts: 1.0
+  quiet_frac: 0.70
+  break_pts: 2.0
+  lookback_min: 30.0
+  cooldown_sec: 60.0
+  pts_per_tick: 0.25
+  armed_max_sec: 300.0
+
+hold_buckets:
+  short: [30.0, 60.0]   # 30 ≤ hold < 60
+  long: [60.0, 100000.0]  # hold ≥ 60
+
+horizons_ms: [10000, 30000, 60000, 300000]
+point_targets_nq: [5, 10, 20]
+
+kill:
+  min_long_n: 30
+  min_short_n: 30
+  stage1_lift_60s_pts_long_vs_short: 1.0
+  stage1_same_sign_300s: true
+
+# A priori virgin confirmation (17 holdout sessions; discovery already read).
+# Not a retune: lower n floors because the batch is fixed/small; require
+# same-direction lift as discovery (long > short) at 60s and 300s.
+virgin_kill:
+  min_long_n: 10
+  min_short_n: 10
+  require_long_gt_short_60s: true
+  require_long_gt_short_300s: true
+
+placebo_seed: 118
+run: false
+note: >
+  Sanity session 300426 (2026-04-30 16:30–35). No retune after outcome read.
+  Virgin via --virgin once. No Stage 2 / no Java until virgin PASS.

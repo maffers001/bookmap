@@ -1,0 +1,61 @@
+name: EXP-0105
+hypothesis: H103
+title: Big-breach (10–20) whole-hundred keep-gate on frozen hosts
+description: >
+  Apply the EXP-0104 frozen claim→trap definition as a keep-gate on mat_raw,
+  mat_frozen, and cont0061. Primary: breach in (10, 20], reclaim, dist ≤5,
+  SMA50∧SMA100 trend-aligned fade. Twin: B-short touch-reject. CFADE excluded
+  a priori (EXP-0103 A=6). Stage 0 counts only on seen discovery sessions;
+  Stage 1/2 run once when the next virgin batch reaches ≥30 primary signals
+  or ≥20 sessions (whichever later). No retune of breach band or hosts.
+
+detector: whole_hundred_big_breach
+window: "CME-anchored Chicago 08:30-11:00 (UK via session_clock)"
+exclude_sessions: ["200626", "220626", "300326", "smoke_synthetic"]
+freeze_source: results/EXP-0104/FREEZE_SPEC.json
+
+hosts: [mat_raw, mat_frozen, cont0061]
+exclude_hosts: [cfade, lst_mom, lst_pc]
+
+primary:
+  breach_min_pts: 10.0
+  breach_max_pts: 20.0
+  band_pts: 5.0
+  cross_window_sec: 300.0   # lookback to find the pierce
+  age_min_sec: 5.0          # keep-gate age-at-trigger (EXP-0103 strata)
+  age_max_sec: 30.0
+  require_dual_sma: true
+  require_reclaim: true
+  level_step_pts: 100.0
+  # entry_mode from FREEZE_SPEC (default reclaim)
+  entry_mode: reclaim
+
+twin: touch_reject_short
+placebo: half_hundred
+
+virgin_gate:
+  min_primary_signals: 30
+  min_sessions: 20
+  note: "whichever later; if 20 sessions with <30 signals → underpowered, keep accumulating"
+
+horizons_ms: [10000, 60000, 300000]
+point_targets_nq: [5, 10, 20]
+
+costs:
+  commission_pts_rt: 0.25
+  slip_sensitivity_ticks: [0.0, 1.0, 2.0]
+
+kill:
+  min_primary_signals: 50
+  min_resim_trades: 20
+  min_oos_trades_promote: 30
+  min_avg_lift_pts: 1.0
+  stage1_lift_60s_pts: 1.0
+  stage1_lift_300s_pts: 2.0
+  random_keep_draws: 1000
+
+placebo_seed: 105
+run: false
+note: >
+  Stage 0 on discovery only. Do NOT run Stage 1/2 on seen data.
+  Virgin validation via --virgin-batch once gate met.

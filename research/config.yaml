@@ -4,7 +4,10 @@ raw_dir: "C:/Work/Mat/bookmap/data/raw"
 parquet_dir: "C:/Work/Mat/bookmap/data/parquet"
 results_dir: "C:/Work/Mat/bookmap/results"
 
-# Primary analysis window (UK local wall clock on the session calendar day)
+# Primary analysis window is CME-anchored (Chicago 08:30–11:00), not fixed UK
+# clock. When US/UK DST align this is UK 14:30–17:00; during mismatch weeks it
+# is UK 13:30–16:00. See research.session_clock. These fields are documentation
+# / legacy defaults only — loaders use session_clock.
 rth_uk:
   start: "14:30"
   end: "17:00"

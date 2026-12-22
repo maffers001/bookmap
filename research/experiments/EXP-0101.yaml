@@ -1,0 +1,112 @@
+name: EXP-0101
+hypothesis: H92
+title: Live PA-05 dynamic trade management from causal orderflow
+description: 'Causal resting-liquidity and aggressor-flow state around live discretionary
+  NQ entries (PA-APEX-184786-05) predicts MAE/MFE race vs fixed 12.5pt TP / 30pt SL
+  and can improve management via pre-registered policies P1-P6. Chronological day-boundary
+  split only. November trades locked as forward holdout until a policy is frozen.
+  Queued ideas H93-H97 must not peek OOS.
+
+  '
+detector: live_mgmt
+window: all hours of live fills (descriptive TOD in H96 queue)
+account: PA-APEX-184786-05
+baseline:
+  tp_pts: 12.5
+  sl_pts: 30.0
+  time_cap_sec: 300
+  time_cap_sensitivity_sec:
+  - 60
+  - 120
+  - 600
+  pts_per_tick: 0.25
+  commission_pts_rt: 0.25
+  slip_sensitivity_ticks:
+  - 0.0
+  - 1.0
+  - 2.0
+split:
+  is: 'trades #1-64; entry 2026-07-31 .. 2026-10-13 inclusive'
+  oos: 'trades #65-102; entry 2026-10-15 .. 2026-10-30 inclusive'
+  forward: November fills (locked; hash in data/features/live_mgmt/manifest.json)
+  rule: chronological day-boundary; never shuffle
+policies:
+- id: P1
+  name: tp_to_wall
+- id: P2
+  name: structural_stop
+- id: P3
+  name: momentum_runner
+- id: P4
+  name: early_failure
+- id: P5
+  name: clean_move_scale_up
+  note: sizing overlay; report separately; never blend into P1-P4 P&L
+- id: P6
+  name: giveback_trail
+arms:
+- baseline
+- P1
+- P2
+- P3
+- P4
+- P5
+- P6
+primary: TBD_on_IS_freeze
+twin: baseline
+horizons_ms:
+- 10000
+- 60000
+- 300000
+point_targets_nq:
+- 5
+- 10
+- 12.5
+- 20
+- 30
+stages:
+  stage0: 'Rebuild fills; import + lockbox; alignment/coverage audit. Park if <80
+    of first 102 trades align, or OOS coverage <30.
+
+    '
+  stage1: 'IS feature associations + policy sims vs baseline (points and R). Freeze
+    one policy + params into frozen: block only if parameter-island neighbours within
+    +/-20-25% behave similarly.
+
+    '
+  stage2: 'OOS once after freeze. Promote if after costs: avg expectancy beats baseline
+    by >= +1.0pt/trade, same sign as IS, max loss not worse, present in both halves
+    of OOS, not carried by a single day.
+
+    '
+  forward: 'Only after Stage 2 pass: run frozen policy once on locked November set.
+    Never use as tuning input.
+
+    '
+kill:
+  min_aligned_of_102: 80
+  min_oos_aligned: 30
+  min_avg_lift_pts_oos: 1.0
+  require_same_sign_is_oos: true
+  require_both_oos_halves: true
+  max_single_day_share: 0.4
+dst_check_trade_ids:
+- 83
+- 84
+- 85
+- 86
+- 87
+queued_hypotheses:
+- H93
+- H94
+- H95
+- H96
+- H97
+frozen:
+  policy: P4
+  params:
+    decision_sec: 15.0
+    min_progress: 2.0
+  frozen_utc: '2026-11-14T21:18:06.724918+00:00'
+run: false
+placebo_seed: 101

@@ -1,0 +1,102 @@
+name: EXP-0103
+hypothesis: H101
+title: Whole-hundred trapped-reclaim filter on frozen hosts
+description: >
+  NQ reversals cluster at whole hundreds (26900, 27000, …). In a downtrend,
+  price pushing up into a whole hundred L, piercing it by only a small breach,
+  then falling back below L traps breakout buyers wrong-side of L — a host
+  short firing there (as close to L as possible) should outperform the same
+  host unfiltered. Mirror for longs in an uptrend. Distinct from H83–H91
+  (IRT LVN/HVN vicinity): levels are arithmetic, no IRT file. Novel claim is
+  pierce-then-reclaim (trapped side) plus counter-to-approach trend alignment.
+
+detector: whole_hundred
+window: "CME-anchored Chicago 08:30-11:00 (UK via session_clock)"
+exclude_sessions: ["200626", "220626", "300326", "smoke_synthetic"]
+is_definition: DIG4_23d
+
+hosts:
+  - mat_raw       # ungated detect_signals, causal ES
+  - mat_frozen    # trend+VWAP gate, vol k=1
+  - cont0061      # confirm-burst continuation + ES-against exit
+  - cfade         # against_m04 + ER≤0.30, vol RR SL1/TP2
+  - lst_mom       # MOMENTUM_V1 (expect Stage 0 park on power)
+  - lst_pc        # PC_V1 (expect Stage 0 park on power)
+
+primary:
+  approach: A
+  name: trapped_reclaim
+  level_step_pts: 100.0
+  band_pts: 5.0
+  breach_min_pts: 0.0   # exclusive: 0 < breach
+  breach_max_pts: 20.0
+  cross_window_sec: 120.0
+  trend: sma50_slope5   # 1-min SMA50 + 5-bar slope; primary only may pass/fail
+  require_reclaim: true
+  require_trend_aligned_fade: true  # short∧downtrend / long∧uptrend
+
+twins:
+  B:
+    name: touch_reject
+    note: entered ±band within window, breach=0, back outside approach side
+  C:
+    name: proximity_only
+    note: dist_abs ≤ band + trend-aligned; no cross requirement
+  D:
+    name: still_beyond
+    note: crossed within window, breach in (0, max], still beyond L at trigger
+  placebo:
+    name: half_hundred
+    level_offset_pts: 50.0
+    note: same A construction on L+50 (26950, 27050, …)
+
+dose_response_descriptive_only:
+  dist_abs_buckets: [0, 2, 5, 10, 20, 50]
+  breach_buckets: [0, 10, 15, 20, 30]
+  cross_age_buckets_sec: [0, 30, 60, 120, 300]
+  band_grid_pts: [2, 5, 10, 20]
+  breach_cap_grid_pts: [10, 15, 20, 30]
+  cross_window_grid_sec: [30, 60, 120, 300]
+  trend_grid:
+    - sma20
+    - sma50_slope5   # primary
+    - sma100
+    - ema20
+    - ema50
+    - net15
+    - net30
+    - net60
+    - cd_ma
+    - vwap_side
+  note: >
+    IS heatmap only. Any grid winner other than primary is flagged for a new
+    EXP on virgin months — never promoted inside EXP-0103.
+
+horizons_ms: [10000, 60000, 300000]
+point_targets_nq: [5, 10, 20]
+
+costs:
+  commission_pts_rt: 0.25
+  slip_sensitivity_ticks: [0.0, 1.0, 2.0]
+
+stages:
+  stage0: "truncation; park host if A signals < 50 or resim trades < 20"
+  stage1: "A−D ≥ +1.0pt @60s and ≥ +2.0pt @300s; A > null @60s; A > C @60s; A > placebo-A @60s"
+  stage2: >
+    OOS net > 0; avg ≥ host base + 1.0; avg > D twin and > random-keep p90
+    (1000 draws); n_OOS ≥ 30 (≥50 for mat_*/cont0061); slip-2 avg still > base
+  stage3: "locked virgin 21 Oct–13 Nov (17d) once, frozen A only, Stage-2 survivors"
+
+kill:
+  min_primary_signals: 50
+  min_resim_trades: 20
+  min_oos_trades_promote: 30
+  min_oos_trades_mat_cont: 50
+  min_avg_lift_pts: 1.0
+  stage1_lift_60s_pts: 1.0
+  stage1_lift_300s_pts: 2.0
+  random_keep_draws: 1000
+
+placebo_seed: 103
+virgin_sessions_note: "21 Oct–13 Nov 2026 (DST-safe); locked until Stage 2 pass"
+run: false

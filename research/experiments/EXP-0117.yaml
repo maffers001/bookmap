@@ -1,0 +1,66 @@
+name: EXP-0117
+hypothesis: H115
+title: Pitch-and-Catch dwell + consolidation breakdown
+description: >
+  New construction from annotated NQ chart 2026-04-30 ~16:30–16:35 UK.
+  (1) HV approach leg into extreme; (2) HV peak/trough band; (3) quick ≥20 pt
+  dump within ≤60 s; (4) ≥60 s sideways on lower volume without reclaiming the
+  extreme; entry on break of consolidation extreme (continuation). Distinct from
+  legacy Pitch-and-Catch (no dwell), LST PC_V1 (5–10 s fade stall), and
+  H25/EXP-0031 (no 60 s hold / breakdown). Stage 1 event study only.
+
+detector: pitch_catch_dwell_breakdown
+window: "CME-anchored Chicago 08:30-11:00 (UK via session_clock)"
+exclude_sessions: ["200626", "220626", "300326", "smoke_synthetic"]
+virgin_holdout:
+  - "211026"
+  - "231026"
+  - "261026"
+  - "271026"
+  - "281026"
+  - "291026"
+  - "301026"
+  - "021126"
+  - "031126"
+  - "041126"
+  - "051126"
+  - "061126"
+  - "091126"
+  - "101126"
+  - "111126"
+  - "121126"
+  - "131126"
+
+primary:
+  peak_band_pts: 2.0
+  high_vol_mult: 1.5
+  approach_leg_pts: 20.0
+  confirm_pts: 5.0
+  dump_min_pts: 20.0
+  dump_max_sec: 60.0
+  consolid_min_sec: 60.0
+  consolid_max_range_pts: 15.0
+  reclaim_pts: 1.0
+  consolid_vol_frac: 0.70
+  break_pts: 2.0
+  lookback_min: 30.0
+  cooldown_sec: 60.0
+  pts_per_tick: 0.25
+
+twins: [dump_only, dwell_no_vol]
+null: time_matched_random_rth
+
+horizons_ms: [10000, 30000, 60000, 300000]
+point_targets_nq: [5, 10, 20]
+
+kill:
+  min_primary_n: 30
+  stage1_lift_60s_pts_vs_B: 1.0
+  stage1_lift_60s_pts_vs_null: 1.0
+  stage1_same_sign_300s: true
+
+placebo_seed: 117
+run: false
+note: >
+  Discovery on seen sessions excl. virgin holdout. Sanity session 300426
+  (2026-04-30). No retune / no Stage 2 / no Java from this EXP.
