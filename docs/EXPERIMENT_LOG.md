@@ -136,6 +136,7 @@
 | EXP-0118 | H116 Pitch-and-Catch V2 cps quiet + hold ≥60 vs 30–59 | discovery **PASS**; virgin **park / underpowered** | NQ 131d disc + 17d virgin | disc ≥60s +1.85 vs 30–59s −0.20 (matched +2.16); virgin n=7/8, matched @60s lift −6.5; no Stage 2; see `results/EXP-0118/` |
 | EXP-0119 | H117 prior-close SPX GEX regime on frozen MAT | ran — **reject / Stage 1** | NQ 148d discovery through 131126; no later parquet | low-GEX MAT @60s +0.13 vs other −0.03, but below matched random +0.41; wider MFE/MAE, not better continuation; secondary Stage 2 failed avg bars; see `results/EXP-0119/` |
 | EXP-0120 | H118 frozen MAT profitability diagnosis | ran — **pause exit tuning** | same 148d discovery sample | baseline 4038 / −1253 reconciled; raw 60s lift vs same-window controls −1.85 (CI −2.18 to −1.51); March −1787.5; zero-tick net +59; see `results/EXP-0120/` |
+| EXP-0121 | H119 unchanged CFADE on high prior-close SPX GEX days | ran — **day-type descriptive only** | same 148d discovery sample | gated CFADE @60s +2.36 vs other +0.41, CI includes 0; window lift +4.68; costed avg +1.18 still below unfiltered +1.75; no keep-gate; see `results/EXP-0121/` |
 
 ## Run notes
 
@@ -1631,3 +1632,21 @@ Same mistake pattern as the first EXP-0036 fade close: treating continuation hit
 - March −1787.5, June +850.6. Leave-March-out net +534.5, so the headline loss depends on March. Fresh data required before any strategy change.
 - Results: `results/EXP-0120/`.
 - Runner: `python -m research.mat_context.exp_0120_mat_diagnosis`.
+
+### 2026-12-22 — EXP-0121 freeze (H119)
+
+- Frozen before outcome read. Primary: unchanged CFADE on high prior-close SPX GEX days versus other days and versus same-day, same-side, same five-minute-window controls.
+- Reuse EXP-0119 148-session labels and GEX snapshot hash `db87f0c9…a441`. High tercile is inclusive rank ≥ 2/3. Extra one-session lag is robustness only.
+- Primary population is frozen CFADE events that pass independent ER60 ≤ 0.30. Event study before P&L. Stage 1 requires day-mean @60s above other days and a reliable paired lift versus window controls.
+- Unchanged one-tick CFADE book must reconcile to 586 trades and +1028.25. EXP-0119 Stage 2 averages are already read and cannot promote a keep-gate on this sample. March and June stay in the sample.
+- Runner: `python -m research.mat_context.exp_0121_cfade_gex`.
+
+### 2026-12-22 — EXP-0121 CFADE high-GEX day type (H119)
+
+- Verdict: **day-type descriptive only**. Discovery only; confirmation requires fresh unused sessions. No keep-gate and no live change.
+- Baseline matched: GEX hash unchanged, 43 high / 105 other days, one-tick CFADE 586 trades, net **+1028.25**.
+- Stage 1: gated CFADE @60s day-mean **+2.36** vs other days **+0.41** (diff +1.94, CI −3.41 to +6.96). High-GEX paired lift versus same-day same-side five-minute controls **+4.68** (CI +0.47 to +8.60). Frozen Stage 1 bars passed on point estimates plus the window-lift CI.
+- Other-days CFADE also beat same-window controls (+3.49, CI +1.38 to +5.72), so the timing lift is not unique to high-GEX days. Extra one-session lag stayed in the same direction and cannot replace the primary join.
+- Costed high-GEX book: n=156 net **+183.5** avg **+1.18** vs unfiltered avg **+1.75**; random-day mean avg **+1.84**; two-tick filtered net **+115.75**. March filtered −73.5; June filtered +112.5.
+- Results: `results/EXP-0121/`.
+- Runner: `python -m research.mat_context.exp_0121_cfade_gex`.

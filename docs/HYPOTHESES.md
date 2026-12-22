@@ -1509,6 +1509,13 @@ Diagnostic claim: the 148-session frozen MAT book loses 1,253 NQ points at one-t
 **Test:** EXP-0120 (`research/mat_context/exp_0120_mat_diagnosis.py`).
 **Result (EXP-0120): pause exit tuning; discovery only.** Baseline reconciled: 4038 trades, gross −243.5, commission 1009.5, net **−1253**. Raw 60s paired lift vs same-window controls **−1.85** (CI −2.18 to −1.51); gate −3.65; executed −2.87. Raw day-mean signal +0.04 vs control +1.89. Zero-tick net +59; two-tick net −1996. March −1787.5; dropping March leaves +534.5, so the loss is month-dependent. No new rule and no live change. See `results/EXP-0120/`.
 
+## H119 — Unchanged CFADE on high prior-close SPX GEX days
+
+Claim: unchanged CFADE fade signals on days whose latest prior-close SPX GEX ranks in the top third of its trailing 252 valid closes have stronger 60-second signed NQ follow-through than CFADE signals on the remaining eligible days, and beat same-day, same-side, same five-minute-window controls on those high-GEX days. CFADE stays frozen (`against_m04` + ER60 ≤ 0.30, vol RR SL1R/TP2R clip 4–40). Source is the public SqueezeMetrics DIX/GEX file, treated as an SPX GEX proxy rather than Build Alpha GEX/GEX500. Join is the latest GEX close strictly before the session date. High tercile is inclusive rank ≥ 2/3. Extra one-session lag is a robustness check only. This is a day-type check on the locked 148-session discovery sample through 13 November 2026. EXP-0119 already scored high-GEX CFADE as a secondary with a flawed whole-session control and a failed Stage 2 average-trade bar; those Stage 2 numbers are already read and cannot promote a keep-gate on this sample. Event study before P&L. March and June stay in the sample. No MAT filter, GEX threshold search, or live change.
+
+**Test:** EXP-0121 (`research/mat_context/exp_0121_cfade_gex.py`).
+**Result (EXP-0121): day-type descriptive only; discovery only; needs fresh data.** Unchanged one-tick CFADE reconciled to 586 trades and **+1028.25**. High-tercile days n=43. Gated CFADE @60s day-mean **+2.36** vs other days **+0.41**, but the day-bootstrap CI for that difference is **−3.41 to +6.96**. High-GEX paired lift versus same-window controls **+4.68** (CI +0.47 to +8.60). Other-days CFADE also beat same-window controls (+3.49, CI +1.38 to +5.72). Extra-lag check stayed in the same direction. Costed high-GEX book n=156 net **+183.5** avg **+1.18** still lost to unfiltered avg **+1.75** and random-day mean avg **+1.84**. No keep-gate and no live change. See `results/EXP-0121/`.
+
 ---
 
 ## Unregistered candidates (no H-number yet)

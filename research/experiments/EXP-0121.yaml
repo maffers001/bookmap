@@ -1,0 +1,120 @@
+name: EXP-0121
+hypothesis: H119
+title: Unchanged CFADE on high prior-close SPX GEX days
+description: >
+  Day-type check, not a promotion path. Test whether unchanged CFADE fade
+  signals have stronger 60-second follow-through on high prior-close SPX GEX
+  days than on other days, and whether those high-GEX CFADE signals beat
+  same-day, same-side, same five-minute-window controls. EXP-0119 already
+  scored high-GEX CFADE as a secondary with a flawed whole-session control
+  and a failed Stage 2 average-trade bar. Those Stage 2 numbers are already
+  read and cannot promote a keep-gate on this sample.
+
+detector: cfade_gex_day_type
+window: "CME-anchored Chicago 08:30-11:00 (UK via session_clock)"
+feed: primary_only
+sample_manifest: results/EXP-0119/manifest.json
+session_labels: results/EXP-0119/session_labels.json
+discovery_first: "020326"
+discovery_last: "131126"
+n_sessions: 148
+later_sessions: untouched
+exclude_sessions: ["200626", "220626", "300326"]
+
+source:
+  name: SqueezeMetrics DIX.csv
+  cache: data/external/dix_gex.csv
+  expected_sha256: "db87f0c93ff6021f7a3dfa489120c98b7558d871363f8061f807d58f5a79a441"
+  refetch: false
+  note: >
+    Public file is an SPX GEX proxy, not Build Alpha GEX/GEX500. Join is the
+    latest GEX close strictly before the session date. If the cache hash
+    differs, stop. Do not download a new snapshot for this run.
+
+gex:
+  lookback: 252
+  rank: inclusive
+  high_tercile_min: 0.6666666666666666
+  expected_high_days: 43
+  expected_other_days: 105
+  join: "latest GEX date strictly before session calendar day"
+  extra_lag_sessions: 1
+  extra_lag_cannot_replace_primary: true
+
+host:
+  cfade: "unchanged against_m04 + ER60 <= 0.30, vol RR SL1R/TP2R clip 4-40"
+  signal_cooldown_sec: 5.0
+  flat_only: true
+  commission_pts_rt: 0.25
+  baseline_slip_ticks: 1
+  expected_trades_slip1: 586
+  expected_net_slip1: 1028.25
+  slip_ticks: [1, 2]
+
+event_study:
+  primary_population: "frozen CFADE events passing independent ER60 <= 0.30, ignoring flat and cooldown"
+  descriptive_populations: [ungated_exhaust, executed_slip1]
+  primary_horizon_ms: 60000
+  also_report_ms: [10000, 300000]
+  also_report: [mfe_mae, long_short]
+  label_stamp: "CFADE event_ts_ns bar-end; first NQ print at or after stamp"
+  exclude_incomplete_horizons: true
+  control: "same day, same side, same 5-minute window from session open; mean of eligible timestamps with a complete horizon"
+  window_ns: 300000000000
+  bootstrap_days: 2000
+  seed: 121
+  power:
+    min_trades_per_group: 20
+    min_signal_days_per_group: 10
+    underpowered_is_not_pass: true
+
+stage1_pass:
+  high_gex_day_mean_60s_gt_other_days: true
+  paired_window_lift_gt_0: true
+  paired_window_lift_ci_low_gt_0: true
+  extra_lag_reported_not_substitute: true
+
+stage2:
+  run_descriptive_book_if_stage1_fails: true
+  cannot_rescue_failed_stage1: true
+  cannot_promote_on_this_sample: true
+  filtered_net_gt_0: true
+  filtered_avg_gt_unfiltered_avg: true
+  filtered_avg_gt_random_day_mean_avg: true
+  random_day_draws: 1000
+  report_slip2: true
+  show_months: ["03", "06"]
+  do_not_drop_march_or_june: true
+  do_not_double_count_slip: true
+  known_exp_0119_secondary:
+    filtered_n: 156
+    filtered_net: 183.5
+    filtered_avg: 1.1762820512820513
+    unfiltered_n: 586
+    unfiltered_net: 1028.25
+    unfiltered_avg: 1.754692832764505
+    random_day_mean_avg: 1.73
+    filtered_slip2_net: 115.75
+
+decision:
+  baseline_or_label_mismatch: baseline_mismatch
+  stage1_fail: reject_day_type
+  stage1_pass_cannot_promote: day_type_descriptive_only
+  month_dependent_or_inconclusive: require_fresh_data
+
+out_of_scope:
+  - mat_gex_or_other_regime_filters
+  - xml_215_screen
+  - gex500_without_export
+  - vix_breadth_cot
+  - threshold_search
+  - sessions_after_131126
+  - live_changes
+
+runner: python -m research.mat_context.exp_0121_cfade_gex
+run: true
+note: >
+  Freeze written before EXP-0121 outcome read. Stop if the GEX hash, session
+  labels, or one-tick CFADE book do not reconcile. Do not retune after seeing
+  results. No live changes.
+  Discovery run 2026-12-22: day_type_descriptive_only; require_fresh_data.
