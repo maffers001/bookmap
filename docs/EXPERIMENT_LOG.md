@@ -137,6 +137,7 @@
 | EXP-0119 | H117 prior-close SPX GEX regime on frozen MAT | ran — **reject / Stage 1** | NQ 148d discovery through 131126; no later parquet | low-GEX MAT @60s +0.13 vs other −0.03, but below matched random +0.41; wider MFE/MAE, not better continuation; secondary Stage 2 failed avg bars; see `results/EXP-0119/` |
 | EXP-0120 | H118 frozen MAT profitability diagnosis | ran — **pause exit tuning** | same 148d discovery sample | baseline 4038 / −1253 reconciled; raw 60s lift vs same-window controls −1.85 (CI −2.18 to −1.51); March −1787.5; zero-tick net +59; see `results/EXP-0120/` |
 | EXP-0121 | H119 unchanged CFADE on high prior-close SPX GEX days | ran — **day-type descriptive only** | same 148d discovery sample | gated CFADE @60s +2.36 vs other +0.41, CI includes 0; window lift +4.68; costed avg +1.18 still below unfiltered +1.75; no keep-gate; see `results/EXP-0121/` |
+| EXP-0122 | H120 Long NQ 100-bar breaks: price vs Bookmap vs GEX | ran — **no pass** | same 148d discovery sample | 15s bars: 688 later breaks, Bookmap vs price top-third lift −0.03 pts at 60s (CI −1.20 to +1.20); low-GEX 5m runs worth independent testing only; see `docs/EXP-0122_BREAKOUTS.md` |
 
 ## Run notes
 
@@ -1650,3 +1651,15 @@ Same mistake pattern as the first EXP-0036 fade close: treating continuation hit
 - Costed high-GEX book: n=156 net **+183.5** avg **+1.18** vs unfiltered avg **+1.75**; random-day mean avg **+1.84**; two-tick filtered net **+115.75**. March filtered −73.5; June filtered +112.5.
 - Results: `results/EXP-0121/`.
 - Runner: `python -m research.mat_context.exp_0121_cfade_gex`.
+
+### 2026-12-22 — GEX research review
+
+- Review note, not a new experiment: `docs/GEX_RESEARCH_REVIEW_2026-12-22.md`.
+- Summarises EXP-0119, EXP-0120 and EXP-0121. Keep unchanged CFADE as the benchmark; pause MAT tuning; do not add a daily GEX keep-gate.
+- Proposed next work, not yet registered: a Bookmap CFADE mechanism study with existing data, and an intraday 0DTE feasibility check before any data purchase.
+
+### 2026-12-22 — EXP-0122 NQ rolling highs (H120)
+
+- Frozen before outcome read: `research/experiments/EXP-0122.yaml`. Reused only EXP-0119 discovery sessions and prior-close SPX labels. Train through July; later discovery August–13 November. No newer sessions read.
+- Primary Bookmap ranking and secondary GEX test both failed. Confirmed highs and low-GEX barrier races are descriptive only. Post-hoc: bootstrap of run-rate gaps and March reference-delay sensitivity.
+- Runner: `python -m research.exp_0122_breakouts`. Report: `docs/EXP-0122_BREAKOUTS.md`. Event rows, ranked selections, census and estimates: `results/EXP-0122/`.

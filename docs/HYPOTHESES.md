@@ -1518,6 +1518,14 @@ Claim: unchanged CFADE fade signals on days whose latest prior-close SPX GEX ran
 
 ---
 
+## H120 — Does Bookmap improve the ranking of NQ rolling-high breaks?
+
+Start with long breaks above the previous 100 completed 15-second bars, independent of order flow. Distinguish confirmed swing highs from immediate extensions. Test whether adding pre-break NQ/ES aggressor shares, relative NQ volume and displayed ask reductions improves 60-second continuation versus an equal-count price-only ranking. Secondary: low prior-close SPX GEX, run to +20 before −10 within five minutes, and 100 one-minute bars. See `research/experiments/EXP-0122.yaml` for the frozen definitions.
+
+**Result (EXP-0122): no pass, discovery only.** Top third in the later period (229 events per model): price +0.14 pts, price + Bookmap +0.11, paired lift −0.03 (95% CI −1.20 to +1.20). Low-GEX days had more five-minute runs but no stable 60s timing advantage. See `docs/EXP-0122_BREAKOUTS.md`. No execution study or live changes.
+
+---
+
 ## Unregistered candidates (no H-number yet)
 
 Post-EXP-0050 dig map: **`docs/CORRELATED_IDEAS_2026-10-23.md` §8**.

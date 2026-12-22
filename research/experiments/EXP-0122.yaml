@@ -1,0 +1,51 @@
+name: EXP-0122
+hypothesis: H120
+title: Which NQ rolling-high breaks continue?
+runner: python -m research.exp_0122_breakouts
+sample: results/EXP-0119/manifest.json
+labels: results/EXP-0119/session_labels.json
+manifest_sha256: 3e84e585425985b5192f90ac7a881d330d22c970beac06f86fa5ffbcb9428f83
+labels_sha256: 7bc3506e4d03531fbd5ee1bb06dca72846c2be795c8c7a470cdb6480a05e4d25
+split: "2026-08-01"
+scope: 148 discovery sessions through 2026-11-13 only; neither period is virgin
+window: Chicago 08:30–11:00, primary feed, no overnight carry
+bars_seconds: [15, 60]  # first primary, second sensitivity only; never pool
+lookback: 100
+trigger: >
+  First trade at least one tick above the preceding 100 completed, nonempty
+  bars' high. One candidate per bar, skip the entire candidate if within 60s
+  of a retained break in that series. Last occurrence of that high is a
+  confirmed swing if two completed bars on BOTH sides are strictly lower.
+  Compare confirmed vs other breaks; no retrospective pivot detection.
+features: >
+  Pre-trigger only: 5s aggressor buy shares NQ and ES, NQ volume vs preceding
+  30s rate, net ask size reductions / total absolute changes at high through
+  high + 2 points over 5s (within-window successive updates per tick; no
+  changes = neutral, not a claim about cancellations). Report NQ buy share
+  >=60%, ES >=60%, and net thinning >0 separately. GEX = EXP-0119 prior
+  close SqueezeMetrics SPX rank <=1/3 of 252 closes, not intraday NQ gamma.
+outcomes: >
+  Long, first print >=250ms after trigger as reference, not a simulated fill.
+  Primary 60s return, also 10s/300s, 300s MFE/MAE and +20 before -10 by
+  300s (timeouts count as misses). Require complete 300s for common sample.
+  Control: mean 60s long return on same-day five-minute clock block's 1s
+  grid with identical delay and horizon eligibility. Report day means and
+  bootstrap whole sessions (2000 draws, seed 122), not independent events.
+comparisons: >
+  Primary incremental test: rank the same later breakouts on price vs
+  price + Bookmap. Fixed ridge (sum squared errors + 10 * squared slopes,
+  train-standardized, intercept unpenalized), fit raw 60s returns before
+  split only. Price = time from open, log bars since high, confirmed swing,
+  prior 5s and 60s moves, prior 5m range. Bookmap adds four flow features.
+  Secondary: price + low GEX, and price + Bookmap + low GEX. Top third
+  by score in later sample at equal count (retrospective ranking diagnostic,
+  not a tradable cutoff). Paired day bootstrap of event-weighted selected
+  means, fixed model and membership. Also compare low vs other day-mean
+  excess over same-window controls and both excursions, and flow x GEX cells.
+decision: >
+  Investigate execution only if price + Bookmap selected mean is positive,
+  beats all breaks and price-only with paired lower 95% bound >0 against
+  price, and each selection spans >=30 events and >=15 days. GEX needs
+  positive low-minus-other excess CI and incremental ranking lift vs flow.
+  Secondary cuts cannot rescue a failed primary. No threshold search, later
+  sessions, P&L or live changes. Fresh data required before promotion.
