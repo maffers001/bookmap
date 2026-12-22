@@ -1495,6 +1495,20 @@ Follow-up to H115/EXP-0117. Peak HV = 250ms cluster ≥ mult × rolling avg. App
 **Test:** EXP-0118 (`research/pitch_catch/exp_0118_hold_compare.py`, `research/features/pitch_catch_dwell_v2.py`).
 **Result (EXP-0118): discovery PASS; virgin park / underpowered (fail).** Discovery: quiet n=169; ≥60s n=57 @60s +1.85 vs 30–59s n=112 −0.20; matched lift +2.16 / +1.59. Virgin 17d: n_long=7 / n_short=8 (below floors 10); matched @60s lift **−6.5** (direction flips). **No Stage 2 / no Java.** See `results/EXP-0118/` + `virgin_verdict.md`.
 
+## H117 — Prior-close SPX GEX regime filter on frozen MAT
+
+Claim: low dealer gamma (prior-close SPX GEX in the bottom third of its trailing 252 closes) marks a continuation regime in which frozen MAT has stronger 60-second follow-through and better net expectancy than on other days. Negative GEX alone is too rare for this sample, so the primary cut is a trailing tercile, not a sign flip. Secondary, not a substitute: falling GEX favours MAT; high GEX favours unchanged CFADE. Source is the public SqueezeMetrics DIX/GEX file, treated as an SPX GEX proxy rather than Build Alpha GEX/GEX500. Join is the latest GEX close strictly before the session date. Event study before P&L. Previously examined March–13 November 2026 sessions are discovery only.
+
+**Test:** EXP-0119 (`research/features/gex.py`, `research/mat_context/exp_0119_gex.py`).
+**Result (EXP-0119): reject / Stage 1 fail; discovery only.** 148/148 clean sessions through 131126 joined to prior-close SqueezeMetrics SPX GEX. Low-tercile days n=61: causal MAT @60s day-mean **+0.13** vs other days **−0.03** (CI −0.68 to +1.01) but **below** same-day side-matched random **+0.41**. Extra-lag check also failed the matched bar. Low GEX widened MFE/MAE (17.2/16.5 vs 14.3/13.8) without better continuation. Primary Stage 2 not run. Secondary falling-GEX MAT and high-GEX CFADE passed Stage 1 point estimates, then failed costed Stage 2 average-trade bars (falling MAT avg −0.90 vs base −0.31; high CFADE avg +1.18 vs base +1.75). No parquet after 131126, so no confirmation. No live change. See `results/EXP-0119/`.
+
+## H118 — Frozen MAT profitability diagnosis
+
+Diagnostic claim: the 148-session frozen MAT book loses 1,253 NQ points at one-tick slippage, and the loss can be located among raw-burst continuation, trend/VWAP selection, flat/cooldown selection, bracket exits, slippage and the 0.25-point round-trip commission. March stays in the sample. No new entry rule.
+
+**Test:** EXP-0120 (`research/mat_context/exp_0120_mat_diagnosis.py`).
+**Result (EXP-0120): pause exit tuning; discovery only.** Baseline reconciled: 4038 trades, gross −243.5, commission 1009.5, net **−1253**. Raw 60s paired lift vs same-window controls **−1.85** (CI −2.18 to −1.51); gate −3.65; executed −2.87. Raw day-mean signal +0.04 vs control +1.89. Zero-tick net +59; two-tick net −1996. March −1787.5; dropping March leaves +534.5, so the loss is month-dependent. No new rule and no live change. See `results/EXP-0120/`.
+
 ---
 
 ## Unregistered candidates (no H-number yet)

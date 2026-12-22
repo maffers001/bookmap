@@ -1,0 +1,63 @@
+name: EXP-0120
+hypothesis: H118
+title: Frozen MAT profitability diagnosis
+description: >
+  Diagnostic only. Reproduce frozen MAT on the locked EXP-0119 discovery
+  sample and locate where any short-horizon continuation is lost: raw burst,
+  trend/VWAP gate, flat/cooldown selection, bracket exit, slippage or
+  commission. No new trading rule, GEX retune, or live change.
+
+detector: mat_profit_diagnosis
+window: "CME-anchored Chicago 08:30-11:00 (UK via session_clock)"
+feed: primary_only
+sample_manifest: results/EXP-0119/manifest.json
+discovery_first: "020326"
+discovery_last: "131126"
+n_sessions: 148
+later_sessions: untouched
+
+host:
+  mat: "frozen causal ES, trend_with + vwap_side, vol k=1 floor 6 cap 30"
+  signal_cooldown_sec: 5.0
+  commission_pts_rt: 0.25
+  baseline_slip_ticks: 1
+  expected_trades_slip1: 4038
+  expected_net_slip1: -1253.0
+  slip_ticks: [0, 1, 2]
+
+trace:
+  rejection_order: [in_trade, cooldown, gate, no_fill]
+  independent_gate: "trend_with and vwap_side, ignoring position state"
+  entry_ts: "TradeResult.entry_ts_ns is the signal bar-end, not the fill"
+  fill_ts: "first NQ print at or after the signal timestamp"
+
+entry_quality:
+  primary_horizon_ms: 60000
+  also_report_ms: [10000, 300000]
+  populations: [raw, gate_eligible, executed_slip1]
+  label_stamp: signal_ts
+  exclude_incomplete_horizons: true
+  control: "same day, same side, same 5-minute window from session open; mean of eligible timestamps with a complete horizon"
+  window_ns: 300000000000
+  bootstrap_days: 2000
+  seed: 120
+  reliable_edge: "paired day-mean lift > 0 and day-bootstrap 95% CI lower bound > 0"
+
+pnl:
+  exits: [tp, sl, eod]
+  do_not_double_count_slip: true
+  show_months: ["03", "06"]
+  do_not_drop_march_or_june: true
+
+decision:
+  raw_no_reliable_edge: pause_exit_tuning
+  raw_edge_accepted_no_edge: investigate_selection
+  accepted_edge: attribute_brackets_or_costs
+  month_dependent_or_inconclusive: require_fresh_data
+
+runner: python -m research.mat_context.exp_0120_mat_diagnosis
+run: true
+note: >
+  Freeze written before EXP-0120 outcome read. Stop if the one-tick baseline
+  does not reconcile to 4038 trades and -1253.0 net points.
+  Discovery run 2026-12-22: pause exit tuning.

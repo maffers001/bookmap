@@ -134,6 +134,8 @@
 | EXP-0116 | H114 NQ aggregated-band / sticky-age resting-order definition (check 3) | ran — **reject (2/4 gates)** | NQ Apr–Oct 150d (new detect pass, regression passed) | band A n=180 −1.00 vs B n=264 −1.86 (A−B +0.86); Aug–Oct A +1.29; drop-best −2.25; P(A≤B) 0.33; see `results/NQ_BREAKOUT_FOLLOWUP/check3_bands.md` |
 | EXP-0117 | H115 Pitch-and-Catch dwell + consolid breakdown | ran — **reject / park (Stage 1)** | NQ discovery 131d (17 virgin held out) | primary A n=0; B n=2429 @60s −0.70; C n=59 @60s +1.66 / @300s −0.79; sanity 300426 tip fails profile HV; see `results/EXP-0117/` |
 | EXP-0118 | H116 Pitch-and-Catch V2 cps quiet + hold ≥60 vs 30–59 | discovery **PASS**; virgin **park / underpowered** | NQ 131d disc + 17d virgin | disc ≥60s +1.85 vs 30–59s −0.20 (matched +2.16); virgin n=7/8, matched @60s lift −6.5; no Stage 2; see `results/EXP-0118/` |
+| EXP-0119 | H117 prior-close SPX GEX regime on frozen MAT | ran — **reject / Stage 1** | NQ 148d discovery through 131126; no later parquet | low-GEX MAT @60s +0.13 vs other −0.03, but below matched random +0.41; wider MFE/MAE, not better continuation; secondary Stage 2 failed avg bars; see `results/EXP-0119/` |
+| EXP-0120 | H118 frozen MAT profitability diagnosis | ran — **pause exit tuning** | same 148d discovery sample | baseline 4038 / −1253 reconciled; raw 60s lift vs same-window controls −1.85 (CI −2.18 to −1.51); March −1787.5; zero-tick net +59; see `results/EXP-0120/` |
 
 ## Run notes
 
@@ -1594,3 +1596,38 @@ Same mistake pattern as the first EXP-0036 fade close: treating continuation hit
 - **No Stage 2 / no Java.** Do not retune on virgin.
 - Artefacts: `results/EXP-0118/virgin_verdict.md`, `virgin_summary.json`.
 - Runner: `python -m research.pitch_catch.exp_0118_hold_compare --virgin`.
+
+### 2026-12-22 — EXP-0119 freeze (H117)
+
+- Frozen before outcome read. Primary rule: trade frozen MAT only when prior-close SPX GEX ranks in the bottom third of its trailing 252 valid closes.
+- Source: public SqueezeMetrics DIX/GEX, labelled as an SPX proxy. No same-day GEX. Extra one-session lag is a robustness check.
+- Secondary: falling GEX for MAT; top-third GEX for unchanged CFADE. Eight XML standalone GEX flags are descriptive only.
+- Discovery sample locked to clean sessions through 131126. Confirmation requires later unused sessions; none are assumed.
+- Runner: `python -m research.mat_context.exp_0119_gex`.
+
+### 2026-12-22 — EXP-0119 prior-close SPX GEX (H117)
+
+- Verdict: **reject / Stage 1**. Discovery only; parquet ends at 131126.
+- GEX snapshot: SqueezeMetrics DIX/GEX, 3934 valid rows, 2011-05-02 to 2026-12-21, sha256 `db87f0c9…a441`. All 148 clean sessions eligible.
+- Primary: low-tercile prior GEX, 61 days / 1834 MAT trades. Causal MAT @60s day-mean **+0.13** vs other days **−0.03** (bootstrap CI −0.68 to +1.01), but matched random on those days **+0.41**. Extra lag same failure. MFE/MAE larger on low-GEX days.
+- Primary Stage 2 not run.
+- Secondary Stage 1 point-estimate passes did not survive costs: falling-GEX MAT n=1870 net **−1679** avg **−0.90** vs unfiltered **−0.31**; high-GEX CFADE n=156 net **+184** avg **+1.18** vs unfiltered **+1.75**. Neither beat the random-day average. Secondary cannot replace primary.
+- Results: `results/EXP-0119/`.
+- Runner: `python -m research.mat_context.exp_0119_gex`.
+
+### 2026-12-22 — EXP-0120 freeze (H118)
+
+- Frozen before outcome read. Diagnostic only: reproduce frozen MAT on the EXP-0119 148-session manifest and attribute the one-tick −1253 net.
+- Primary continuation check is 60-second signed NQ return versus same-day, same-side, same five-minute-window controls. March and June stay in the sample.
+- Runner: `python -m research.mat_context.exp_0120_mat_diagnosis`.
+
+### 2026-12-22 — EXP-0120 MAT profitability diagnosis (H118)
+
+- Verdict: **pause exit tuning**. Baseline matched: 4038 trades, gross −243.5, commission 1009.5, net **−1253**.
+- 60s continuation versus same-day, same-side, same five-minute controls: raw lift **−1.85** (CI −2.18 to −1.51), gate −3.65, executed −2.87. Raw signals averaged +0.04 while the window controls averaged +1.89.
+- Rejections at one tick: accepted 4038, in trade 5905, gate 5848, cooldown 107, no fill 1.
+- Exits: TP n=2000 net +47199; SL n=1995 net −48440; EOD n=43 net −12.5. Accepted 60s mean +0.82 versus gross −0.06.
+- Slip 0 net +59 (n=4031); slip 2 net −1996 (n=4042). Trade sets change slightly with slippage.
+- March −1787.5, June +850.6. Leave-March-out net +534.5, so the headline loss depends on March. Fresh data required before any strategy change.
+- Results: `results/EXP-0120/`.
+- Runner: `python -m research.mat_context.exp_0120_mat_diagnosis`.

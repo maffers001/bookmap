@@ -1,0 +1,100 @@
+name: EXP-0119
+hypothesis: H117
+title: Prior-close SPX GEX regime filter on frozen MAT
+description: >
+  Dealer-gamma regime study. Causal input is SqueezeMetrics public DIX/GEX
+  (SPX index-option GEX proxy, not Build Alpha GEX/GEX500 and not GEX500).
+  For session calendar day D use the latest GEX close strictly before D.
+  Primary: frozen MAT on days whose prior GEX rank is in the bottom third of
+  the trailing 252 valid closes, versus the remaining eligible days and versus
+  unfiltered MAT. Secondary (cannot replace primary): falling prior GEX versus
+  the previous GEX close for MAT; top-third prior GEX for unchanged CFADE.
+  Eight standalone XML GEX flags are descriptive only. No threshold search,
+  filter stacking, or post-hoc winner substitution.
+
+detector: mat_gex_prior_regime
+window: "CME-anchored Chicago 08:30-11:00 (UK via session_clock)"
+feed: primary_only
+exclude_sessions: ["200626", "220626", "300326", "smoke_synthetic"]
+
+source:
+  name: SqueezeMetrics DIX.csv
+  url: "https://squeezemetrics.com/monitor/static/DIX.csv"
+  cache: data/external/dix_gex.csv
+  note: >
+    Public file columns date, price, dix, gex. Historical publication time is
+    not independently verified; prior-close join is the causal assumption.
+    Repeat every outcome with one extra GEX session of lag.
+
+gex:
+  lookback: 252
+  require_valid_closes: 252
+  rank: inclusive  # count(window <= current) / 252
+  low_tercile_max: 0.3333333333333333   # rank <= 1/3
+  high_tercile_min: 0.6666666666666666  # rank >= 2/3
+  stale_calendar_days: 5
+  falling: "prior_gex < previous_gex_close"
+  join: "latest GEX date strictly before session calendar day"
+  extra_lag_sessions: 1
+
+xml_flags_descriptive:
+  - GEX_90_percentile      # rank > 0.90
+  - GEX_10_percentile      # rank < 0.10
+  - GEX_Above_Max_Prior2   # gex > max(prior 2)
+  - GEX_Below_Min_Prior2   # gex <= min(prior 2)
+  - Zscore_GEX_above       # sample z of 252 > 2
+  - Zscore_GEX_below       # sample z of 252 <= -2
+  - GEX_NewHigh_20         # gex >= max of last 20 including current
+  - GEX_NewLow_20          # gex <= min of last 20 including current
+
+host:
+  mat: "frozen causal ES, trend_with + vwap_side, vol k=1 floor 6 cap 30"
+  cfade: "unchanged against_m04 + ER60 <= 0.30, vol RR SL1R/TP2R"
+  costs_primary: "1-tick entry slip, 0.25 pt/RT NQ commission"
+  costs_stress: "2-tick entry slip, same commission"
+
+sample:
+  discovery_rule: "clean sessions with calendar date <= 2026-11-13"
+  discovery_first: "020326"
+  discovery_last: "131126"
+  confirmation_rule: >
+    Clean sessions with calendar date > 2026-11-13 whose prior MAT/CFADE use
+    is verified unused. If none exist at run time, report discovery only.
+  previously_examined: "March 2026 through 13 November 2026, including the 17-session virgin MAT retest"
+
+primary_outcome:
+  metric: day_averaged_signed_60s_nq_points
+  population: causal MAT signals
+  exclude_incomplete_horizons: true
+  also_report_ms: [10000, 300000]
+  also_report: [mfe_mae, long_short, gated_signals, executed_entries]
+
+power:
+  min_trades_per_group: 20
+  min_signal_days_per_group: 10
+
+stage1_pass:
+  low_gex_day_mean_60s_gt_other_days: true
+  low_gex_day_mean_60s_gt_matched_random_same_days: true
+  underpowered_is_not_pass: true
+
+stage2:
+  run_only_if_stage1_pass: true
+  skipped_days_pnl: 0
+  random_day_draws: 1000
+  bootstrap_day_draws: 2000
+  seed: 119
+
+confirmation:
+  min_retained_trades: 50
+  min_retained_days: 20
+  require_same_continuation_direction: true
+  require_positive_net: true
+  require_avg_gt_unfiltered_mat: true
+  require_avg_gt_matched_null: true
+
+runner: python -m research.mat_context.exp_0119_gex
+run: true
+note: >
+  Freeze written before any EXP-0119 outcome read. Do not retune thresholds
+  after seeing results. No live changes. Discovery run 2026-12-22: reject Stage 1.
