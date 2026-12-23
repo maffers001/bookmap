@@ -1549,3 +1549,9 @@ EXP-0067–0076 / H58–H67 + H68 hand-off — see `results/MAT_CONTEXT_SYNTHESI
 and `results/EXP-0077/`. Still open: B2 StackConsume ES-context, C4
 multi-second absorption (one shot), D2 iceberg feature (after tighter
 count), legacy EXP-0033 / EXP-0020.
+
+## H123 — Higher-timeframe NQ swing-high breaks
+
+Buying the first break of a 5-minute or 15-minute swing high (two lower bars each side) beats random long entries matched on month, time of day and volatility, with the same 2 x ATR stop, 2:1 target and 60-minute exit.
+
+**Test:** EXP-0125. **Result:** no pass. Development excess per trade +0.91 (5m) and +0.73 (15m), both intervals span zero; held-back +1.01 and +0.33. Smaller edges than about 11 points per trade cannot be ruled out. See `docs/EXP-0125_HTF_SWINGS.md`.

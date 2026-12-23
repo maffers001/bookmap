@@ -140,6 +140,7 @@
 | EXP-0122 | H120 Long NQ 100-bar breaks: price vs Bookmap vs GEX | ran — **no pass** | same 148d discovery sample | 15s bars: 688 later breaks, Bookmap vs price top-third lift −0.03 pts at 60s (CI −1.20 to +1.20); low-GEX 5m runs worth independent testing only; see `docs/EXP-0122_BREAKOUTS.md` |
 | EXP-0123 | H121 Confirmed highs and +2s bid support | ran — **no nomination** | same 148d discovery sample | later matched swing lift +4.3 pp (CI −5.1 to +13.9), 54 paired days; bid-support match underpowered; see `docs/EXP-0123_BREAK_ENTRY.md` |
 | EXP-0124 | H122 Low prior-close GEX and 5-minute breakout runs | **wait for data** | 0 sessions after 131126 | 231 days per regime required; outcomes not read; see `docs/EXP-0124_GEX_RUNS.md` |
+| EXP-0125 | H123 Higher-timeframe NQ swing-high breaks | ran — **no pass** | ticks Apr–Oct 2026; 30s held back Dec 2025–Feb 2026 | 5m net +724 / +101, 15m −353 / −123 (0.5 cost); excess over random entries not distinguishable from zero; see `docs/EXP-0125_HTF_SWINGS.md` |
 
 ## Run notes
 
@@ -1677,3 +1678,9 @@ Same mistake pattern as the first EXP-0036 fade close: treating continuation hit
 - Frozen before any fresh outcome read: `research/experiments/EXP-0124.yaml`. GEX cache hash unchanged.
 - Coverage only: 0 parquet sessions after 13 November 2026; need 231 usable days per regime. Outcomes sealed.
 - Runner: `python -m research.exp_0124_gex_runs`. Report: `docs/EXP-0124_GEX_RUNS.md`.
+
+### 2026-12-23 — EXP-0125 higher-timeframe swing breaks (H123)
+
+- Rules and event counts frozen before outcomes: `research/experiments/EXP-0125.yaml`. Held-back period opened once.
+- No pass; order flow not studied. Bookmap folder `030426` holds 3 September data (mis-dated in the EXP-0119 sample).
+- Runner: `python -m research.exp_0125_htf_swing_breaks`. Report: `docs/EXP-0125_HTF_SWINGS.md`.

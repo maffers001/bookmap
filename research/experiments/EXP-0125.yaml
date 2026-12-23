@@ -1,0 +1,74 @@
+name: EXP-0125
+hypothesis: H123
+title: Breaks of higher-timeframe NQ swing highs, long only
+runner: python -m research.exp_0125_htf_swing_breaks
+data:
+  prepare: [research.exp_0125_data, research.exp_0125_clock, research.exp_0125_audit]
+  development:
+    source: data/irt/@NQ#_Export_1tick.csv
+    trade_from: "2026-04-20"   # first five trading days (from 13 April) build levels only
+    trade_to: "2026-10-23"
+  holdout:
+    source: "C:/Work/Mat/trade-processor/irt/exports/@NQ#_Export.csv (30-second bars)"
+    trade_from: "2025-12-29"   # earlier bars build levels only
+    trade_to: "2026-02-27"
+    opened: once, after development is written, whatever the development result
+audit_findings:   # outcome-free, before this freeze
+  clock_hours_file_minus_utc:
+    ticks: "+1 before 2026-04-27 22:00, then 0"
+    bars_30s: "-1 before 2026-03-08, 0 to 2026-03-23, then +1"
+  bar_stamp: 30-second export stamps the bar close
+  tick_prices: additive back-adjusted (Bookmap + 590.00 before 15 June, + 297.25 before September roll, + 0 after)
+  bar_agreement_within_2_ticks: 0.997
+  holdout_rolls: none
+rules:
+  trading_day: CME session, rolling at 17:00 Chicago
+  swing_high: strictly higher than the two bars on each side; active after the second right-hand bar closes
+  bars: built from all hours, on UTC clock boundaries
+  levels:
+    m5: 5-minute swings (main test)
+    m15: 15-minute swings (main test)
+    range40: 40-point range bars, ticks only (exploratory)
+    prior_day: previous 08:30-15:00 Chicago high, live for the next trading day (reported separately)
+    base25m: high of the previous 100 consecutive 15-second bars, 60s cooldown (the earlier study's break)
+  level_life: until first trade above it; pivot's trading day plus four; expires at roll (2026-06-14 22:00Z, 2026-09-13 22:00Z)
+  break: first trade at or above level + 0.25, at any hour; the level is then used up
+  entry: long, only if that trade is 08:30 <= t < 15:00 Chicago and flat; fill at traded price (30s bars, max of level+0.25 and bar open)
+  atr: mean true range of the previous 14 completed 5-minute bars
+  stop: 2 x ATR, rounded to a tick
+  target: 2 x stop distance
+  time_exit: last price within 60 minutes of entry
+  ambiguity: a bar touching both, or an entry bar touching the stop, counts as the stop
+  gap_through_stop: fills at the bar open or tick price
+  cost_points: 0.5 per trade, also shown at 1.0
+comparisons:
+  random_entry: >
+    Every 60s from 08:30 to 15:00 on each traded day, same exits. Each break is
+    compared with the mean of all such entries in the same calendar month,
+    30-minute time of day and ATR tercile (cuts from that period's entries).
+  statistic: mean gross points of breaks minus their matched random means
+  bootstrap: whole trading days, 5000 draws, seed 125
+decision:
+  interval: 97.5% two-sided (two main tests)
+  development: net total > 0 at 0.5 cost and excess interval lower bound > 0
+  holdout: net total > 0 and excess > 0
+  pass: both periods; range40, prior_day and base25m cannot pass or rescue
+  no_changes_after_results: [bar_size, swing_shape, exits, window, filters]
+  order_flow: only for a level type that passes
+clarifications:   # fixed with the counts, before any break was exited
+  level_life_days: sessions present in the data, weekends not counted
+  prior_day_life: the next session only
+  base25m_on_30s: previous 50 bars (15-second bars cannot be built)
+  base25m_scope: all 100 bars in the same session
+  position: one per level type
+  empty_random_cell: fall back to month and 30-minute time of day
+counted_before_outcomes:   # development, 135 sessions, breaks in entry hours before the one-position rule
+  m5: {breaks: 1350, min_detectable_points: 6.8}
+  m15: {breaks: 438, min_detectable_points: 11.9}
+  range40: {breaks: 1376, min_detectable_points: 6.7}
+  prior_day: {breaks: 10, min_detectable_points: 79}
+  base25m: {breaks: 4751, min_detectable_points: 3.6}
+  note: 97.5% two-sided, 80% power, independent trades; real power is lower
+limits:
+  - April 13-27 ticks have no prints from 15:15 to 17:00 Chicago
+  - long-only in a single market; no queue or partial fills
