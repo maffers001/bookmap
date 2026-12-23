@@ -1,0 +1,68 @@
+name: EXP-0123
+hypothesis: H121
+title: Confirmed NQ highs, pre-break supply, and +2s bid support
+runner: python -m research.exp_0123_break_entry
+sample: results/EXP-0119/manifest.json
+labels: results/EXP-0119/session_labels.json
+manifest_sha256: 3e84e585425985b5192f90ac7a881d330d22c970beac06f86fa5ffbcb9428f83
+labels_sha256: 7bc3506e4d03531fbd5ee1bb06dca72846c2be795c8c7a470cdb6480a05e4d25
+scope: 148 discovery sessions through 2026-11-13 only
+split: "2026-08-01"
+window: Chicago 08:30-11:00, primary NQ alias, no overnight carry
+bars_seconds: 15
+lookback: 100
+trigger: first trade at least one tick above the preceding 100 completed 15s highs; 60s cooldown
+swing: >
+  Corrected confirmation. The last occurrence of the rolling high must have two
+  finite, strictly lower highs on each side. An empty neighbor slice is not a
+  swing. EXP-0122 labels are preserved and compared, not overwritten.
+gap: exclude if the first print at least 250ms after the decision arrives more than 2s later
+quote_max_age_ms: 1000
+depth_warmup_min: 30
+outcome: >
+  Long path from the first eligible reference print. Primary endpoint is +20
+  before -10 within five minutes. Timeouts are misses. Also report stop-first,
+  timeout, 60s and 300s return, and MFE/MAE. No fills or costs.
+price_test: >
+  Confirmed swings versus other rolling highs on the immediate path. Match on
+  30-minute bins from the open and on March-July terciles of 60s approach move
+  and prior 5-minute range. A stratum is used only when both groups are present
+  in that period. Day lift is the paired mean of swing minus other run rates on
+  days that contain both matched groups.
+descriptors_no_threshold_search: [age, pullback, tests, compression]
+supply: >
+  Strictly before the break, over 30s: buyer-initiated volume at the high,
+  displayed ask additions and withdrawals from the high through two points
+  above, and ask reloads at the high. Missing depth or MBO is unknown, not zero.
+  Do not treat a displayed withdrawal as consumption. MBO is absent on
+  020326, 030326, 040326 and 050326.
+primary: >
+  At break+2s, keep corrected confirmed swings whose last print is still above
+  the high and whose primary-alias best bid is no older than 1s. Support means
+  best bid at or above the old high. Both arms start at the first print at least
+  250ms after +2s. Match on 30-minute bin, March-July terciles of progress
+  through +2s, and the same approach terciles. Compare supported minus
+  unsupported equal-day run rates. Report the immediate path on the same events
+  only to show the cost of waiting.
+secondary: [reload_at_high, buy_volume_at_high]
+power:
+  source: EXP-0122 discovery day run rates, before EXP-0123 outcomes
+  paired_day_sd: 0.3160090164741136
+  paired_days_original_labels: 124
+  effect: 0.05
+  power: 0.80
+  two_sided_alpha: 0.05
+  required_paired_days: 314
+  note: >
+    314 paired days exceeds the 148-session discovery sample. A discovery
+    estimate may be reported, but it cannot nominate a rule. Sparse or
+    unmatched groups are inconclusive.
+decision:
+  nominate_only_if: >
+    later-period lift >= 0.05, paired day-bootstrap 95% lower bound > 0,
+    resolved-race rate also higher, and paired days >= 314
+  secondary_cannot_rescue: true
+  discovery_cannot_confirm: true
+bootstrap_days: 2000
+seed: 123
+out_of_scope: [sessions_after_131126, threshold_search, stacked_filters, fills, live_changes]

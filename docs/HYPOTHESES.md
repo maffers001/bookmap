@@ -1526,6 +1526,20 @@ Start with long breaks above the previous 100 completed 15-second bars, independ
 
 ---
 
+## H121 — Confirmed NQ highs and +2s bid support
+
+After a long break of the prior 100 completed 15-second highs, confirmed swings should reach +20 before −10 more often than other rolling highs. Separately, among confirmed breaks still above the high at +2s, a fresh best bid at or above the old high should beat breaks without that support, with both paths starting after +2s. See `research/experiments/EXP-0123.yaml`.
+
+**Result (EXP-0123): no nomination, discovery only.** Later matched swing lift **+4.3 pp** (95% CI −5.1 to +13.9) on 54 paired days, below the 314-day power bar. Unsupported bids were rare (16 later events); the matched support comparison kept 2 days and is inconclusive. See `docs/EXP-0123_BREAK_ENTRY.md`.
+
+## H122 — Low prior-close SPX GEX and five-minute NQ breakout runs
+
+On sessions after 13 November 2026, immediate 100-bar NQ breaks on low prior-close SPX GEX days should reach +20 before −10 more often than the same breaks on other days, after standardizing time, approach speed and volatility. See `research/experiments/EXP-0124.yaml`.
+
+**Result (EXP-0124): wait for data.** 0 fresh sessions; 231 days per regime required. Outcomes not read. See `docs/EXP-0124_GEX_RUNS.md`.
+
+---
+
 ## Unregistered candidates (no H-number yet)
 
 Post-EXP-0050 dig map: **`docs/CORRELATED_IDEAS_2026-10-23.md` §8**.

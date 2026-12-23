@@ -1,0 +1,44 @@
+name: EXP-0124
+hypothesis: H122
+title: Low prior-close SPX GEX and five-minute NQ breakout runs
+runner: python -m research.exp_0124_gex_runs
+scope: sessions strictly after 2026-11-13 with trades, depth and a usable prior-close GEX label
+not_fresh: [200626, 220626, 300326]
+window: Chicago 08:30-11:00, primary NQ alias
+bars_seconds: 15
+lookback: 100
+population: all eligible immediate rolling-high breaks, not filtered by EXP-0123
+swing: corrected confirmation, descriptive only
+gap: exclude if the reference print arrives more than 2s after the break
+gex:
+  source: data/external/dix_gex.csv
+  expected_sha256: db87f0c93ff6021f7a3dfa489120c98b7558d871363f8061f807d58f5a79a441
+  join: latest GEX close strictly before the session date
+  lookback: 252
+  low: inclusive rank <= 1/3
+  exclude: stale, unready or missing labels
+  refetch: false
+outcome: +20 before -10 within five minutes from the first print at least 250ms after the break; timeouts are misses
+standardize: >
+  Equal-day run rates within 30-minute bins and March-July discovery terciles of
+  60s approach move and prior 5-minute range. Compare low versus other only in
+  strata that contain both regimes. Bootstrap whole sessions and rebuild the
+  comparison on each draw. Report target-first among resolved races and timeout
+  rates separately.
+power:
+  source: EXP-0122 discovery day run rates
+  low_day_sd: 0.1749183498957638
+  other_day_sd: 0.20672854341218405
+  effect: 0.05
+  power: 0.80
+  two_sided_alpha: 0.05
+  required_days_per_regime: 231
+evaluation: one look, only after both regimes have at least 231 usable days
+if_underpowered: report coverage only and do not read breakout outcomes
+decision:
+  pass_only_if: >
+    standardized lift >= 0.05, day-bootstrap 95% lower bound > 0, and
+    target-first among resolved races is also higher on low-GEX days
+bootstrap_days: 2000
+seed: 124
+out_of_scope: [discovery_sessions, bookmap_selection, threshold_search, fills, live_changes]

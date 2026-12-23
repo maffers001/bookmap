@@ -138,6 +138,8 @@
 | EXP-0120 | H118 frozen MAT profitability diagnosis | ran — **pause exit tuning** | same 148d discovery sample | baseline 4038 / −1253 reconciled; raw 60s lift vs same-window controls −1.85 (CI −2.18 to −1.51); March −1787.5; zero-tick net +59; see `results/EXP-0120/` |
 | EXP-0121 | H119 unchanged CFADE on high prior-close SPX GEX days | ran — **day-type descriptive only** | same 148d discovery sample | gated CFADE @60s +2.36 vs other +0.41, CI includes 0; window lift +4.68; costed avg +1.18 still below unfiltered +1.75; no keep-gate; see `results/EXP-0121/` |
 | EXP-0122 | H120 Long NQ 100-bar breaks: price vs Bookmap vs GEX | ran — **no pass** | same 148d discovery sample | 15s bars: 688 later breaks, Bookmap vs price top-third lift −0.03 pts at 60s (CI −1.20 to +1.20); low-GEX 5m runs worth independent testing only; see `docs/EXP-0122_BREAKOUTS.md` |
+| EXP-0123 | H121 Confirmed highs and +2s bid support | ran — **no nomination** | same 148d discovery sample | later matched swing lift +4.3 pp (CI −5.1 to +13.9), 54 paired days; bid-support match underpowered; see `docs/EXP-0123_BREAK_ENTRY.md` |
+| EXP-0124 | H122 Low prior-close GEX and 5-minute breakout runs | **wait for data** | 0 sessions after 131126 | 231 days per regime required; outcomes not read; see `docs/EXP-0124_GEX_RUNS.md` |
 
 ## Run notes
 
@@ -1663,3 +1665,15 @@ Same mistake pattern as the first EXP-0036 fade close: treating continuation hit
 - Frozen before outcome read: `research/experiments/EXP-0122.yaml`. Reused only EXP-0119 discovery sessions and prior-close SPX labels. Train through July; later discovery August–13 November. No newer sessions read.
 - Primary Bookmap ranking and secondary GEX test both failed. Confirmed highs and low-GEX barrier races are descriptive only. Post-hoc: bootstrap of run-rate gaps and March reference-delay sensitivity.
 - Runner: `python -m research.exp_0122_breakouts`. Report: `docs/EXP-0122_BREAKOUTS.md`. Event rows, ranked selections, census and estimates: `results/EXP-0122/`.
+
+### 2026-12-22 — EXP-0123 confirmed highs and bid support (H121)
+
+- Frozen before outcome read: `research/experiments/EXP-0123.yaml`. Corrected swing rule changed 0 discovery labels. One reference gap longer than 2s was excluded, leaving 1,563 immediate events.
+- Later matched swing lift +4.3 pp, CI includes 0, 54 paired days versus 314 required. Bid support was present on 542 of 583 delayed confirmed breaks; later matched comparison kept 2 days and cannot be interpreted.
+- Runner: `python -m research.exp_0123_break_entry`. Report: `docs/EXP-0123_BREAK_ENTRY.md`.
+
+### 2026-12-22 — EXP-0124 low-GEX breakout runs (H122)
+
+- Frozen before any fresh outcome read: `research/experiments/EXP-0124.yaml`. GEX cache hash unchanged.
+- Coverage only: 0 parquet sessions after 13 November 2026; need 231 usable days per regime. Outcomes sealed.
+- Runner: `python -m research.exp_0124_gex_runs`. Report: `docs/EXP-0124_GEX_RUNS.md`.
