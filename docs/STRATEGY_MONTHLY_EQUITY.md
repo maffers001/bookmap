@@ -199,6 +199,59 @@ Nov 2–13 direction check (10 sessions; census gate failed, **not a valid holdo
 
 ---
 
+## Forward retest — 16 Nov → 15 Dec 2026
+
+19 full sessions (09 Dec partial excluded; 23 Nov not converted). Frozen specs. Nov here means 16–30 Nov only.
+
+| strategy | n | WR | Nov | Dec | **Total** | maxDD |
+|---|---:|---:|---:|---:|---:|---:|
+| cfade | 83 | 0.482 | -110.4 | +126.5 | **+16.1** | 189.9 |
+| cfade_slip1 | 83 | 0.47 | -190.4 | +126.5 | **-63.9** | 269.9 |
+| cfade_slip2 | 82 | 0.451 | -216.6 | +56.2 | **-160.4** | 229.6 |
+| mat_base | 720 | 0.51 | +755.4 | -614.1 | **+141.2** | 1060.6 |
+| cont0061 | 814 | 0.479 | -815.0 | -365.6 | **-1180.6** | 1293.9 |
+| mat_c | 59 | 0.525 | +81.2 | -6.0 | **+75.2** | 184.5 |
+| mat075 | 25 | 0.36 | -90.9 | -122.0 | **-212.9** | 242.6 |
+| rot_fresh | 264 | 0.485 | -398.2 | -45.6 | **-443.9** | 810.0 |
+| vwap_near | 82 | 0.5 | +136.2 | -168.0 | **-31.8** | 314.6 |
+| atr_expanded | 118 | 0.534 | +312.5 | -63.1 | **+249.4** | 70.5 |
+| momentum_v1 | 8 | 0.5 | +17.2 | +15.8 | **+33.0** | 20.5 |
+| momentum_v1_long | 1 | 1.0 | +0.0 | +15.8 | **+15.8** | 0.0 |
+| pc_v1 | 13 | 0.385 | -67.0 | +18.2 | **-48.8** | 67.0 |
+| allocator_c | 142 | 0.5 | -29.1 | +120.5 | **+91.4** | 210.2 |
+
+![new overlay](../results/RETEST_NOV_DEC26/equity_overlay.svg)
+
+![cfade](../results/RETEST_NOV_DEC26/equity_cfade.svg)
+
+![cfade_slip1](../results/RETEST_NOV_DEC26/equity_cfade_slip1.svg)
+
+![cfade_slip2](../results/RETEST_NOV_DEC26/equity_cfade_slip2.svg)
+
+![mat_base](../results/RETEST_NOV_DEC26/equity_mat_base.svg)
+
+![cont0061](../results/RETEST_NOV_DEC26/equity_cont0061.svg)
+
+![mat_c](../results/RETEST_NOV_DEC26/equity_mat_c.svg)
+
+![mat075](../results/RETEST_NOV_DEC26/equity_mat075.svg)
+
+![rot_fresh](../results/RETEST_NOV_DEC26/equity_rot_fresh.svg)
+
+![vwap_near](../results/RETEST_NOV_DEC26/equity_vwap_near.svg)
+
+![atr_expanded](../results/RETEST_NOV_DEC26/equity_atr_expanded.svg)
+
+![momentum_v1](../results/RETEST_NOV_DEC26/equity_momentum_v1.svg)
+
+![momentum_v1_long](../results/RETEST_NOV_DEC26/equity_momentum_v1_long.svg)
+
+![pc_v1](../results/RETEST_NOV_DEC26/equity_pc_v1.svg)
+
+![allocator_c](../results/RETEST_NOV_DEC26/equity_allocator_c.svg)
+
+---
+
 ## Related
 
 - Watchlist + retest log: `docs/PROFITABLE_STRATEGIES.md`

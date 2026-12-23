@@ -155,6 +155,9 @@ Suggested commands / artefacts (update paths as runners evolve):
 | 2026-11-30 | NQ 150d Apr–Oct (discovery Apr–Jul / judgement Aug–Oct) | NQ hundred-level breakout (new) | A **+142** n=46 WR 41% (avg +3.09); Aug–Oct +4.95; B −128 n=46; gates met but CI [−2.8, +9.9] | `results/NQ_INTRADAY_ROUND100_BREAKOUT/`; fill-stress rows all ≥ +2.4 in `..._STRESS/` |
 | 2026-11-30 | Nov 2–13 (10 sessions) | NQ hundred-level breakout | A n=7 +10.21 (4 TP/3 SL); B n=10 −2.00 — **census gate failed (8 vs 30), direction only** | `results/NQ_INTRADAY_ROUND100_BREAKOUT_NOV/` |
 | 2026-11-16 | LST calendar **148d** Mar–Nov (all clean w/ depth) | MOMENTUM_V1 / LONG / PC_V1 | Mom **+254** n=122; LONG **+162** n=61; PC **+80** n=142 (maxDD 188) | First full-calendar LST equity. Artefact: `results/LST_ALL_MONTHS_EQUITY/` + rollup `docs/STRATEGY_MONTHLY_EQUITY.md` |
+| 2026-12-23 | Forward **19** full sessions 16 Nov–15 Dec (09 Dec partial excluded, 23 Nov not converted) | Tier1/2 excl ES LVN + StackConsume | CFADE **+16** n=83 (slip 1 tick −64, 2 ticks −160); allocator_c **+91**; MAT base **+141** (maxDD 1061); MAT075 **−213**; rot_fresh **−444**; vwap_near **−32**; atr_expanded **+249** (4/19 days+); cont0061 **−1181**; Mom **+33** n=8; PC **−49** n=13 | Frozen, no retune. `results/RETEST_NOV_DEC26/` |
+| 2026-12-23 | Same window | NQ hundred-level breakout (frozen primary cell) | A **+115** n=10 WR 60% (avg +11.5); control B **+118** n=4 | Profitable but A does not beat control; very small n. `results/NQ_INTRADAY_ROUND100_BREAKOUT_NOVDEC26/` (filter to sessions ≥ 161126) |
+| 2026-12-23 | Forward **19** full sessions 16 Nov–15 Dec (09 Dec partial: no fills) | ES LVN outer (frozen SL8/TP32) | **−125.6** n=15, **0 wins** (15 stops); Nov −75 n=9, Dec −50 n=6; maxDD 126 | LVN2/3 from a new IRT export (ESZ6 to 11 Dec, ESH7 after) whose levels **differ from the earlier chart before 13 Nov — provisional until checked**. `results/ES_LVN_OUTER_832_161126_151226/` |
 
 ---
 

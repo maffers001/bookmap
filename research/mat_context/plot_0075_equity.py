@@ -62,8 +62,19 @@ def _overlay(paths: dict[str, list[dict]], out: Path, title: str) -> None:
     ymin -= 0.05 * span
     ymax += 0.05 * span
 
-    w, h = 960, 400
-    pad_l, pad_r, pad_t, pad_b = 64, 24, 40, 72
+    # Series without a fixed colour take the next unused one.
+    palette = iter(c for c in (
+        "#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd", "#8c564b",
+        "#e377c2", "#17becf", "#bcbd22", "#000000",
+    ) if c not in colors.values())
+    for key in paths:
+        if key not in colors:
+            colors[key] = next(palette, "#333")
+
+    per_row = 4
+    legend_rows = (len(paths) + per_row - 1) // per_row
+    w, h = 960, 400 + 18 * legend_rows
+    pad_l, pad_r, pad_t, pad_b = 64, 24, 40 + 18 * legend_rows, 72
     plot_w = w - pad_l - pad_r
     plot_h = h - pad_t - pad_b
 
@@ -87,16 +98,18 @@ def _overlay(paths: dict[str, list[dict]], out: Path, title: str) -> None:
     y0 = y_at(0.0)
     polylines = []
     legend = []
-    lx, ly = pad_l, pad_t - 8
     for i, (key, path) in enumerate(paths.items()):
-        col = colors.get(key, "#333")
+        col = colors[key]
+        lx = pad_l + (i % per_row) * 220
+        ly = 42 + 18 * (i // per_row)
         pts = " ".join(f"{x_at(j):.1f},{y_at(float(r['equity'])):.1f}" for j, r in enumerate(path))
         polylines.append(
             f'<polyline points="{pts}" fill="none" stroke="{col}" stroke-width="2"/>'
         )
         legend.append(
-            f'<rect x="{lx + i*210}" y="{ly-10}" width="12" height="12" fill="{col}"/>'
-            f'<text x="{lx + i*210 + 18}" y="{ly}" font-size="11" fill="#333">{key}</text>'
+            f'<rect x="{lx}" y="{ly-10}" width="12" height="12" fill="{col}"/>'
+            f'<text x="{lx + 18}" y="{ly}" font-size="12" fill="#333">{key} '
+            f'({float(path[-1]["equity"]):+.0f})</text>'
         )
     step = max(1, n // 10)
     xtick_i = list(range(0, n, step))

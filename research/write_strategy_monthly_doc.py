@@ -517,6 +517,29 @@ def main() -> None:
                 f"B {_brk_stat_row('', brk['nov']['B'], ['11']).split('|')[2].strip()} (n / WR / net).",
                 "",
             ]
+    new_rep = RESULTS / "RETEST_NOV_DEC26" / "report.json"
+    if new_rep.exists():
+        rep = json.loads(new_rep.read_text(encoding="utf-8"))
+        lines += [
+            "---",
+            "",
+            "## Forward retest — 16 Nov → 15 Dec 2026",
+            "",
+            f"{len(rep['sessions'])} full sessions (09 Dec partial excluded; 23 Nov not "
+            "converted). Frozen specs. Nov here means 16–30 Nov only.",
+            "",
+            "| strategy | n | WR | Nov | Dec | **Total** | maxDD |",
+            "|---|---:|---:|---:|---:|---:|---:|",
+        ]
+        for key, b in rep["books"].items():
+            bm = b["by_month"]
+            lines.append(
+                f"| {key} | {b['n']} | {b['wr']} | {bm['11']['net']:+.1f} | "
+                f"{bm['12']['net']:+.1f} | **{b['net']:+.1f}** | {b['max_dd']:.1f} |"
+            )
+        lines += ["", "![new overlay](../results/RETEST_NOV_DEC26/equity_overlay.svg)", ""]
+        for key in rep["books"]:
+            lines += [f"![{key}](../results/RETEST_NOV_DEC26/equity_{key}.svg)", ""]
     lines += [
         "---",
         "",
